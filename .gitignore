@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local development infrastructure, Spark state
+/.local/
+/pytest-cache-files-*/
+/spark-warehouse/
+/metastore_db/

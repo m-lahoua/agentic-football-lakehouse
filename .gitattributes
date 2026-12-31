@@ -1,0 +1,3 @@
+# Preserve synthetic raw object bytes used by the SHA-256 manifest tests on every checkout.
+tests/fixtures/raw/* -text
+infra/**/*.sh text eol=lf
