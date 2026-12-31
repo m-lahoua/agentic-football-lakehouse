@@ -1,0 +1,155 @@
+[
+  {
+    "matchID": 701,
+    "leagueId": 790,
+    "leagueShortcut": "syn1",
+    "leagueSeason": 2030,
+    "team1": {
+      "teamId": 800,
+      "teamName": "Beacon Athletic",
+      "wikidataId": null
+    },
+    "team2": {
+      "teamId": 801,
+      "teamName": "Quay Town",
+      "wikidataId": null
+    },
+    "matchResults": [
+      {
+        "resultTypeKind": "HalfTime",
+        "pointsTeam1": 0,
+        "pointsTeam2": 0
+      },
+      {
+        "resultTypeKind": "After90Minutes",
+        "pointsTeam1": 2,
+        "pointsTeam2": 1
+      }
+    ],
+    "goals": [
+      {
+        "goalID": 901,
+        "scoreTeam1": 1,
+        "scoreTeam2": 0,
+        "matchMinute": 10,
+        "scoringTeamId": 800,
+        "goalGetterID": 0,
+        "goalGetterName": "",
+        "isPenalty": false,
+        "isOwnGoal": false,
+        "isOvertime": false
+      },
+      {
+        "goalID": 902,
+        "scoreTeam1": 1,
+        "scoreTeam2": 1,
+        "matchMinute": 20,
+        "scoringTeamId": 801,
+        "goalGetterID": 0,
+        "goalGetterName": "",
+        "isPenalty": false,
+        "isOwnGoal": false,
+        "isOvertime": false
+      },
+      {
+        "goalID": 903,
+        "scoreTeam1": 2,
+        "scoreTeam2": 1,
+        "matchMinute": 30,
+        "scoringTeamId": 800,
+        "goalGetterID": 0,
+        "goalGetterName": "",
+        "isPenalty": false,
+        "isOwnGoal": false,
+        "isOvertime": false
+      }
+    ],
+    "group": {
+      "groupOrderID": 1
+    },
+    "matchDateTime": "2030-04-01T15:00:00",
+    "matchDateTimeUTC": "2030-04-01T15:00:00Z",
+    "timeZoneID": "UTC",
+    "lastUpdateDateTime": "2030-04-01T17:00:00",
+    "matchIsFinished": true,
+    "numberOfViewers": null,
+    "location": null
+  },
+  {
+    "matchID": 702,
+    "leagueId": 790,
+    "leagueShortcut": "syn1",
+    "leagueSeason": 2030,
+    "team1": {
+      "teamId": 801,
+      "teamName": "Quay Town",
+      "wikidataId": null
+    },
+    "team2": {
+      "teamId": 800,
+      "teamName": "Beacon Athletic",
+      "wikidataId": null
+    },
+    "matchResults": [
+      {
+        "resultTypeKind": "HalfTime",
+        "pointsTeam1": 0,
+        "pointsTeam2": 0
+      },
+      {
+        "resultTypeKind": "After90Minutes",
+        "pointsTeam1": 0,
+        "pointsTeam2": 0
+      }
+    ],
+    "goals": [
+      {
+        "goalID": 909,
+        "scoreTeam1": 0,
+        "scoreTeam2": 0,
+        "scoringTeamId": null,
+        "matchMinute": null,
+        "goalGetterID": 0,
+        "goalGetterName": ""
+      }
+    ],
+    "group": {
+      "groupOrderID": 2
+    },
+    "matchDateTime": "2030-04-08T15:00:00",
+    "matchDateTimeUTC": "2030-04-08T15:00:00Z",
+    "timeZoneID": "UTC",
+    "lastUpdateDateTime": "2030-04-08T17:00:00",
+    "matchIsFinished": true,
+    "numberOfViewers": null,
+    "location": null
+  },
+  {
+    "matchID": 703,
+    "leagueId": 790,
+    "leagueShortcut": "syn1",
+    "leagueSeason": 2030,
+    "team1": {
+      "teamId": 800,
+      "teamName": "Beacon Athletic",
+      "wikidataId": null
+    },
+    "team2": {
+      "teamId": 802,
+      "teamName": "Ferry Club",
+      "wikidataId": null
+    },
+    "matchResults": [],
+    "goals": [],
+    "group": {
+      "groupOrderID": 3
+    },
+    "matchDateTime": "2030-04-15T15:00:00",
+    "matchDateTimeUTC": "2030-04-15T15:00:00Z",
+    "timeZoneID": "UTC",
+    "lastUpdateDateTime": "2030-04-09T14:00:00",
+    "matchIsFinished": false,
+    "numberOfViewers": null,
+    "location": null
+  }
+]

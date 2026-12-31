@@ -1,0 +1,40 @@
+{
+  "request_id": "syn-analysis",
+  "state": "awaiting_data",
+  "scopes": [
+    {
+      "competition_id": "syn-harbour",
+      "season_id": "syn-harbour:2030",
+      "date_to": "2030-04-10"
+    }
+  ],
+  "history": [
+    {
+      "stage": "checking_catalog",
+      "at_utc": "2030-04-10T12:00:00Z",
+      "message": "Requested scoped result verification",
+      "evidence_ref": "syn-job"
+    }
+  ],
+  "iterations": 1,
+  "used": {
+    "tool_calls": 0,
+    "model_calls": 0,
+    "retries": 0,
+    "tokens": 0,
+    "elapsed_seconds": 0
+  },
+  "remaining": {
+    "max_tool_calls": 12,
+    "max_model_calls": 2,
+    "max_retries": 1,
+    "max_tokens": 400,
+    "max_elapsed_seconds": 60
+  },
+  "child_job_ids": [
+    "syn-job"
+  ],
+  "attempted_gap_fingerprints": [
+    "syn-gap-1"
+  ]
+}

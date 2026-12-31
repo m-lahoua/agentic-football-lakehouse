@@ -1,0 +1,72 @@
+{
+  "request": {
+    "scope": {
+      "competition_id": "syn-harbour",
+      "season_id": "syn-harbour:2031",
+      "date_to": "2030-04-10"
+    },
+    "required_data": [
+      {
+        "category": "matches",
+        "fields": [
+          "match_id",
+          "home_goals",
+          "away_goals"
+        ]
+      }
+    ],
+    "required_metrics": [
+      "total_goals"
+    ],
+    "coverage_requirement": {
+      "mode": "full"
+    },
+    "freshness_policy": {
+      "mode": "latest_verified_historical"
+    }
+  },
+  "status": "unavailable",
+  "coverage": {
+    "scope": {
+      "competition_id": "syn-harbour",
+      "season_id": "syn-harbour:2031",
+      "date_to": "2030-04-10"
+    },
+    "category": "matches",
+    "observed_fixtures": 0,
+    "expected_fixtures": null,
+    "eligible_results": 0,
+    "expected_results": null,
+    "expectation_evidence": "Two fixtures due by inclusive cutoff",
+    "as_of": "2030-04-10",
+    "matchdays_observed": 0,
+    "matchdays_expected": null,
+    "field_eligible_counts": {},
+    "source_ids": [],
+    "gaps": [],
+    "quality_report_id": null
+  },
+  "freshness": {
+    "scope": {
+      "competition_id": "syn-harbour",
+      "season_id": "syn-harbour:2031",
+      "date_to": "2030-04-10"
+    },
+    "checked_at_utc": "2030-04-10T12:00:00Z",
+    "source_observed_at_utc": null,
+    "source_change_token": null,
+    "materialized_at_utc": null,
+    "published_at_utc": null,
+    "data_as_of": null,
+    "policy": {
+      "mode": "latest_verified_historical"
+    },
+    "state": "unknown"
+  },
+  "available_fields": [],
+  "manifest": null,
+  "candidate_sources": [],
+  "reasons": [
+    "No supported source for requested scope"
+  ]
+}

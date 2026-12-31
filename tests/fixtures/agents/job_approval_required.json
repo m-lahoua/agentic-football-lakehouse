@@ -1,0 +1,17 @@
+{
+  "job_id": "syn-job",
+  "context": {
+    "run_id": "syn-ingest",
+    "request_id": "syn-analysis",
+    "correlation_id": "syn-trace",
+    "mode": "agentic",
+    "started_at_utc": "2030-04-10T12:00:00Z",
+    "idempotency_key": "syn-ingest-1"
+  },
+  "submitted_at_utc": "2030-04-10T12:00:00Z",
+  "state": "approval_required",
+  "stage": "reconcile_sources",
+  "updated_at_utc": "2030-04-10T12:00:00Z",
+  "approval_id": "syn-approval",
+  "retryable": false
+}

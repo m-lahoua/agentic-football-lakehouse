@@ -1,0 +1,38 @@
+{
+  "request_id": "syn-eng",
+  "parent_analytics_request_id": "syn-analysis",
+  "scope_id": "syn-scope",
+  "scope": {
+    "competition_id": "syn-harbour",
+    "season_id": "syn-harbour:2030",
+    "date_to": "2030-04-10"
+  },
+  "outcome": "cancelled",
+  "scope_verified": false,
+  "result_quality": "not_evaluated",
+  "readiness": "missing",
+  "manifest": null,
+  "verified_versions": [],
+  "gaps": [
+    "cancelled"
+  ],
+  "run_ids": [
+    "syn-ingest"
+  ],
+  "quality_report_ids": [
+    "syn-qc"
+  ],
+  "warnings": [],
+  "error": {
+    "code": "cancelled",
+    "message": "Synthetic cancelled",
+    "retryable": false
+  },
+  "budget_used": {
+    "tool_calls": 0,
+    "model_calls": 0,
+    "retries": 0,
+    "tokens": 0,
+    "elapsed_seconds": 0
+  }
+}

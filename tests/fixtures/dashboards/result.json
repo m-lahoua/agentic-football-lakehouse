@@ -1,0 +1,47 @@
+{
+  "dataset_id": "syn-data",
+  "query_id": "syn-query",
+  "columns": [
+    {
+      "name": "as_of_date",
+      "datatype": "date",
+      "nullable": false
+    },
+    {
+      "name": "total_goals",
+      "datatype": "integer",
+      "nullable": false,
+      "metric_id": "total_goals",
+      "unit": "goals"
+    }
+  ],
+  "grain": "league cutoff",
+  "snapshot": {
+    "manifest_ids": [
+      "syn-pub"
+    ],
+    "versions": [
+      {
+        "table_name": "silver.matches",
+        "delta_version": 1
+      },
+      {
+        "table_name": "gold.league_statistics",
+        "delta_version": 1
+      }
+    ]
+  },
+  "row_count": 1,
+  "coverage": "ready",
+  "rows": [
+    {
+      "as_of_date": "2030-04-10",
+      "total_goals": 3
+    }
+  ],
+  "returned_count": 1,
+  "offset": 0,
+  "truncated": false,
+  "elapsed_ms": 1,
+  "validation_status": "verified"
+}

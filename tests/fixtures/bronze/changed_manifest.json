@@ -1,0 +1,20 @@
+{
+  "manifest_item_id": "syn-item-changed",
+  "run_id": "syn-recheck",
+  "request_id": "syn-analysis",
+  "source_id": "openfootball_csv",
+  "scope": {
+    "competition_id": "syn-harbour",
+    "season_id": "syn-harbour:2030"
+  },
+  "mode": "full",
+  "locator": "season.csv",
+  "object_uri": "raw/synthetic_changed.csv",
+  "source_version": "blob-2",
+  "object_sha256": "713dfbd904056e599e8f2ff17ffc82c013e178a4a83423e1619cae02c8fb9a3c",
+  "retrieved_at_utc": "2030-04-10T12:00:00Z",
+  "byte_count": 143,
+  "record_count": 3,
+  "schema_fingerprint": "fdee4b89586d021591f79318eab0441c563772e5493ce3fd4313110a3275b7e7",
+  "status": "persisted"
+}

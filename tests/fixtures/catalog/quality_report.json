@@ -1,0 +1,39 @@
+{
+  "report_id": "syn-qc",
+  "scope": {
+    "competition_id": "syn-harbour",
+    "season_id": "syn-harbour:2030",
+    "date_to": "2030-04-10"
+  },
+  "stage": "validate",
+  "findings": [
+    {
+      "finding_id": "syn-finding",
+      "rule_id": "event_sequence",
+      "severity": "warning",
+      "count": 1,
+      "record_refs": [
+        "909"
+      ],
+      "observed": "Unattributed scoreless event",
+      "expected": "One cumulative goal increment",
+      "recommendation": "quarantine_invalid",
+      "resolution": "quarantined",
+      "retryable": false
+    }
+  ],
+  "detected": 1,
+  "corrected": 0,
+  "rejected": 1,
+  "status": "warning",
+  "versions": [
+    {
+      "table_name": "silver.matches",
+      "delta_version": 1
+    },
+    {
+      "table_name": "gold.league_statistics",
+      "delta_version": 1
+    }
+  ]
+}

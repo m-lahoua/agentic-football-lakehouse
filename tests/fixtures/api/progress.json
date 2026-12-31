@@ -1,0 +1,9 @@
+{
+  "request_id": "syn-analysis",
+  "event_id": "syn-event",
+  "sequence": 1,
+  "timestamp_utc": "2030-04-10T12:00:00Z",
+  "state": "checking_catalog",
+  "stage": "availability",
+  "message": "Checking the published edition"
+}

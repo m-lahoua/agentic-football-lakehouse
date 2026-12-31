@@ -1,0 +1,95 @@
+[
+  {
+    "observation_id": "19ba94c0-9494-5a83-b2e0-8dfc3335e5c7",
+    "source_id": "openligadb",
+    "payload_hash": "7ebdef284ffb57327cf5c3d3f03b03e29eb6b0e9907e55ebe3c0fb01641b3c44",
+    "first_observed_at_utc": "2030-04-10T12:00:00Z",
+    "object_uri": "raw/synthetic.json",
+    "run_id": "syn-ingest",
+    "source_match_id": "701",
+    "league_shortcut": "syn1",
+    "league_season": "2030",
+    "league_id": "790",
+    "raw_payload_json": "{\"goals\":[{\"goalGetterID\":0,\"goalGetterName\":\"\",\"goalID\":901,\"isOvertime\":false,\"isOwnGoal\":false,\"isPenalty\":false,\"matchMinute\":10,\"scoreTeam1\":1,\"scoreTeam2\":0,\"scoringTeamId\":800},{\"goalGetterID\":0,\"goalGetterName\":\"\",\"goalID\":902,\"isOvertime\":false,\"isOwnGoal\":false,\"isPenalty\":false,\"matchMinute\":20,\"scoreTeam1\":1,\"scoreTeam2\":1,\"scoringTeamId\":801},{\"goalGetterID\":0,\"goalGetterName\":\"\",\"goalID\":903,\"isOvertime\":false,\"isOwnGoal\":false,\"isPenalty\":false,\"matchMinute\":30,\"scoreTeam1\":2,\"scoreTeam2\":1,\"scoringTeamId\":800}],\"group\":{\"groupOrderID\":1},\"lastUpdateDateTime\":\"2030-04-01T17:00:00\",\"leagueId\":790,\"leagueSeason\":2030,\"leagueShortcut\":\"syn1\",\"location\":null,\"matchDateTime\":\"2030-04-01T15:00:00\",\"matchDateTimeUTC\":\"2030-04-01T15:00:00Z\",\"matchID\":701,\"matchIsFinished\":true,\"matchResults\":[{\"pointsTeam1\":0,\"pointsTeam2\":0,\"resultTypeKind\":\"HalfTime\"},{\"pointsTeam1\":2,\"pointsTeam2\":1,\"resultTypeKind\":\"After90Minutes\"}],\"numberOfViewers\":null,\"team1\":{\"teamId\":800,\"teamName\":\"Beacon Athletic\",\"wikidataId\":null},\"team2\":{\"teamId\":801,\"teamName\":\"Quay Town\",\"wikidataId\":null},\"timeZoneID\":\"UTC\"}",
+    "source_update_token_raw": "2030-04-01T17:00:00"
+  },
+  {
+    "observation_id": "e8732363-e37e-5d7b-8517-9881ef878cf7",
+    "source_id": "openfootball_csv",
+    "payload_hash": "03856849443a00a1242cf688bc5fd8626202eaa78888f348aaaf5f33b9d52a31",
+    "first_observed_at_utc": "2030-04-10T12:00:00Z",
+    "object_uri": "raw/synthetic.csv",
+    "run_id": "syn-ingest",
+    "repository": "synthetic/repo",
+    "file_path": "season.csv",
+    "source_file_version": "blob-1",
+    "row_number": 1,
+    "scope": {
+      "competition_id": "syn-harbour",
+      "season_id": "syn-harbour:2030"
+    },
+    "raw_row_json": "{\"Date\":\"Mon Apr 01 2030\",\"FT\":\"2-1\",\"Round\":\"1\",\"Team 1\":\"Beacon\",\"Team 2\":\"Quay Town\"}"
+  },
+  {
+    "observation_id": "8b061e4c-ffbb-5c33-9cd6-f16f35d42b8f",
+    "source_id": "openligadb",
+    "payload_hash": "6f195c351e23ddb7d300dce312ff52eb29e81cca2925ee17494723bfdbcaaf53",
+    "first_observed_at_utc": "2030-04-10T12:00:00Z",
+    "object_uri": "raw/synthetic.json",
+    "run_id": "syn-ingest",
+    "source_match_id": "702",
+    "league_shortcut": "syn1",
+    "league_season": "2030",
+    "league_id": "790",
+    "raw_payload_json": "{\"goals\":[{\"goalGetterID\":0,\"goalGetterName\":\"\",\"goalID\":909,\"matchMinute\":null,\"scoreTeam1\":0,\"scoreTeam2\":0,\"scoringTeamId\":null}],\"group\":{\"groupOrderID\":2},\"lastUpdateDateTime\":\"2030-04-08T17:00:00\",\"leagueId\":790,\"leagueSeason\":2030,\"leagueShortcut\":\"syn1\",\"location\":null,\"matchDateTime\":\"2030-04-08T15:00:00\",\"matchDateTimeUTC\":\"2030-04-08T15:00:00Z\",\"matchID\":702,\"matchIsFinished\":true,\"matchResults\":[{\"pointsTeam1\":0,\"pointsTeam2\":0,\"resultTypeKind\":\"HalfTime\"},{\"pointsTeam1\":0,\"pointsTeam2\":0,\"resultTypeKind\":\"After90Minutes\"}],\"numberOfViewers\":null,\"team1\":{\"teamId\":801,\"teamName\":\"Quay Town\",\"wikidataId\":null},\"team2\":{\"teamId\":800,\"teamName\":\"Beacon Athletic\",\"wikidataId\":null},\"timeZoneID\":\"UTC\"}",
+    "source_update_token_raw": "2030-04-08T17:00:00"
+  },
+  {
+    "observation_id": "50014df0-ef53-5495-bba2-67e79ec3e997",
+    "source_id": "openfootball_csv",
+    "payload_hash": "878e385fffbd1177df296f5d76782b339150b37b70fb066d1257e3169907bad4",
+    "first_observed_at_utc": "2030-04-10T12:00:00Z",
+    "object_uri": "raw/synthetic.csv",
+    "run_id": "syn-ingest",
+    "repository": "synthetic/repo",
+    "file_path": "season.csv",
+    "source_file_version": "blob-1",
+    "row_number": 2,
+    "scope": {
+      "competition_id": "syn-harbour",
+      "season_id": "syn-harbour:2030"
+    },
+    "raw_row_json": "{\"Date\":\"Mon Apr 08 2030\",\"FT\":\"0-0\",\"Round\":\"2\",\"Team 1\":\"Quay Town\",\"Team 2\":\"Beacon\"}"
+  },
+  {
+    "observation_id": "e627f4e8-5596-538f-8c1e-fd71989031a6",
+    "source_id": "openligadb",
+    "payload_hash": "2638cb745d6f183b8ded04f24a1e5d9279e236e23af2d962a017ac97a1aef42e",
+    "first_observed_at_utc": "2030-04-10T12:00:00Z",
+    "object_uri": "raw/synthetic.json",
+    "run_id": "syn-ingest",
+    "source_match_id": "703",
+    "league_shortcut": "syn1",
+    "league_season": "2030",
+    "league_id": "790",
+    "raw_payload_json": "{\"goals\":[],\"group\":{\"groupOrderID\":3},\"lastUpdateDateTime\":\"2030-04-09T14:00:00\",\"leagueId\":790,\"leagueSeason\":2030,\"leagueShortcut\":\"syn1\",\"location\":null,\"matchDateTime\":\"2030-04-15T15:00:00\",\"matchDateTimeUTC\":\"2030-04-15T15:00:00Z\",\"matchID\":703,\"matchIsFinished\":false,\"matchResults\":[],\"numberOfViewers\":null,\"team1\":{\"teamId\":800,\"teamName\":\"Beacon Athletic\",\"wikidataId\":null},\"team2\":{\"teamId\":802,\"teamName\":\"Ferry Club\",\"wikidataId\":null},\"timeZoneID\":\"UTC\"}",
+    "source_update_token_raw": "2030-04-09T14:00:00"
+  },
+  {
+    "observation_id": "172d20e7-54ab-5956-bfbe-35918fccb136",
+    "source_id": "openfootball_csv",
+    "payload_hash": "bf610ba29c1d6dbf3ca05b0e765bde9361f1bd4d37d1cb9c94ed85c39cfa7eb6",
+    "first_observed_at_utc": "2030-04-10T12:00:00Z",
+    "object_uri": "raw/synthetic.csv",
+    "run_id": "syn-ingest",
+    "repository": "synthetic/repo",
+    "file_path": "season.csv",
+    "source_file_version": "blob-1",
+    "row_number": 3,
+    "scope": {
+      "competition_id": "syn-harbour",
+      "season_id": "syn-harbour:2030"
+    },
+    "raw_row_json": "{\"Date\":\"Mon Apr 15 2030\",\"FT\":\"\",\"Round\":\"3\",\"Team 1\":\"Beacon\",\"Team 2\":\"Ferry Club\"}"
+  }
+]

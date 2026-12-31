@@ -1,0 +1,14 @@
+{
+  "request_id": "syn-analysis",
+  "state": "completed",
+  "stage": "dashboard",
+  "summary": "Two verified results through April 10",
+  "scopes": [
+    {
+      "competition_id": "syn-harbour",
+      "season_id": "syn-harbour:2030",
+      "date_to": "2030-04-10"
+    }
+  ],
+  "dashboard_id": "syn-board"
+}

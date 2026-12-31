@@ -1,0 +1,28 @@
+{
+  "scope": {
+    "competition_id": "syn-harbour",
+    "season_id": "syn-harbour:2030"
+  },
+  "category": "matches",
+  "observed_fixtures": 3,
+  "expected_fixtures": 6,
+  "eligible_results": 2,
+  "expected_results": 2,
+  "expectation_evidence": "Three verified members in a double round robin. Two fixtures due by cutoff.",
+  "as_of": "2030-04-10",
+  "matchdays_observed": 3,
+  "matchdays_expected": null,
+  "field_eligible_counts": {
+    "match_id": 3,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  "source_ids": [
+    "openligadb",
+    "openfootball_csv"
+  ],
+  "gaps": [
+    "Three later fixtures missing from schedule"
+  ],
+  "quality_report_id": "syn-qc"
+}

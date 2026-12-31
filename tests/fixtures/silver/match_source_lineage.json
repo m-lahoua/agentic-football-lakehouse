@@ -1,0 +1,112 @@
+[
+  {
+    "match_id": "e4a489f4-df41-5ae1-a1ed-329602737ced",
+    "observation_id": "19ba94c0-9494-5a83-b2e0-8dfc3335e5c7",
+    "source_id": "openligadb",
+    "native_match_id": "701",
+    "source_file_path": null,
+    "source_file_version": null,
+    "row_number": null,
+    "selected_fields": [
+      "match_date",
+      "home_team_id",
+      "away_team_id",
+      "home_goals",
+      "away_goals"
+    ],
+    "reconciliation_status": "agreed",
+    "conflict_ref": null,
+    "observed_at_utc": "2030-04-10T12:00:00Z"
+  },
+  {
+    "match_id": "e4a489f4-df41-5ae1-a1ed-329602737ced",
+    "observation_id": "e8732363-e37e-5d7b-8517-9881ef878cf7",
+    "source_id": "openfootball_csv",
+    "native_match_id": null,
+    "source_file_path": "season.csv",
+    "source_file_version": "blob-1",
+    "row_number": 1,
+    "selected_fields": [
+      "match_date",
+      "home_team_id",
+      "away_team_id",
+      "home_goals",
+      "away_goals"
+    ],
+    "reconciliation_status": "agreed",
+    "conflict_ref": null,
+    "observed_at_utc": "2030-04-10T12:00:00Z"
+  },
+  {
+    "match_id": "f9e79a65-e3b0-560a-99d2-7569510444f5",
+    "observation_id": "8b061e4c-ffbb-5c33-9cd6-f16f35d42b8f",
+    "source_id": "openligadb",
+    "native_match_id": "702",
+    "source_file_path": null,
+    "source_file_version": null,
+    "row_number": null,
+    "selected_fields": [
+      "match_date",
+      "home_team_id",
+      "away_team_id",
+      "home_goals",
+      "away_goals"
+    ],
+    "reconciliation_status": "agreed",
+    "conflict_ref": null,
+    "observed_at_utc": "2030-04-10T12:00:00Z"
+  },
+  {
+    "match_id": "f9e79a65-e3b0-560a-99d2-7569510444f5",
+    "observation_id": "50014df0-ef53-5495-bba2-67e79ec3e997",
+    "source_id": "openfootball_csv",
+    "native_match_id": null,
+    "source_file_path": "season.csv",
+    "source_file_version": "blob-1",
+    "row_number": 2,
+    "selected_fields": [
+      "match_date",
+      "home_team_id",
+      "away_team_id",
+      "home_goals",
+      "away_goals"
+    ],
+    "reconciliation_status": "agreed",
+    "conflict_ref": null,
+    "observed_at_utc": "2030-04-10T12:00:00Z"
+  },
+  {
+    "match_id": "014e597f-7f6f-5cc7-a995-54f6558c628f",
+    "observation_id": "e627f4e8-5596-538f-8c1e-fd71989031a6",
+    "source_id": "openligadb",
+    "native_match_id": "703",
+    "source_file_path": null,
+    "source_file_version": null,
+    "row_number": null,
+    "selected_fields": [
+      "match_date",
+      "home_team_id",
+      "away_team_id"
+    ],
+    "reconciliation_status": "agreed",
+    "conflict_ref": null,
+    "observed_at_utc": "2030-04-10T12:00:00Z"
+  },
+  {
+    "match_id": "014e597f-7f6f-5cc7-a995-54f6558c628f",
+    "observation_id": "172d20e7-54ab-5956-bfbe-35918fccb136",
+    "source_id": "openfootball_csv",
+    "native_match_id": null,
+    "source_file_path": "season.csv",
+    "source_file_version": "blob-1",
+    "row_number": 3,
+    "selected_fields": [
+      "match_date",
+      "home_team_id",
+      "away_team_id"
+    ],
+    "reconciliation_status": "agreed",
+    "conflict_ref": null,
+    "observed_at_utc": "2030-04-10T12:00:00Z"
+  }
+]

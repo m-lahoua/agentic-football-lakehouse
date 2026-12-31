@@ -1,0 +1,5 @@
+{
+  "request_id": "syn-analysis",
+  "state": "queued",
+  "status_url": "/api/analytics/requests/syn-analysis"
+}

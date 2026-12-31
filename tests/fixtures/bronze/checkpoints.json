@@ -1,0 +1,32 @@
+[
+  {
+    "scope": {
+      "competition_id": "syn-harbour",
+      "season_id": "syn-harbour:2030"
+    },
+    "checked_at_utc": "2030-04-10T12:00:00Z",
+    "persisted_at_utc": "2030-04-10T12:00:00Z",
+    "manifest_item_id": "item-openligadb",
+    "record_count": 1,
+    "object_sha256": "e88438c22631b5cbc23537b8c15b630c32594762b4c523b384d81b9b035e5667",
+    "source_id": "openligadb",
+    "league_shortcut": "syn1",
+    "matchday": 1,
+    "change_token_raw": "2030-04-01T17:00:00"
+  },
+  {
+    "scope": {
+      "competition_id": "syn-harbour",
+      "season_id": "syn-harbour:2030"
+    },
+    "checked_at_utc": "2030-04-10T12:00:00Z",
+    "persisted_at_utc": "2030-04-10T12:00:00Z",
+    "manifest_item_id": "item-openfootball_csv",
+    "record_count": 3,
+    "object_sha256": "0d41fa104137d8532cc243bde10440ebb4330d9e3256fb662aad5fea2c2ea707",
+    "source_id": "openfootball_csv",
+    "repository": "synthetic/repo",
+    "file_path": "season.csv",
+    "blob_sha": "blob-1"
+  }
+]

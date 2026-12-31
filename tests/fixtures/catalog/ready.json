@@ -1,0 +1,130 @@
+{
+  "request": {
+    "scope": {
+      "competition_id": "syn-harbour",
+      "season_id": "syn-harbour:2030",
+      "date_to": "2030-04-10"
+    },
+    "required_data": [
+      {
+        "category": "matches",
+        "fields": [
+          "match_id",
+          "home_goals",
+          "away_goals"
+        ]
+      }
+    ],
+    "required_metrics": [
+      "total_goals"
+    ],
+    "coverage_requirement": {
+      "mode": "full"
+    },
+    "freshness_policy": {
+      "mode": "latest_verified_historical"
+    }
+  },
+  "status": "ready",
+  "coverage": {
+    "scope": {
+      "competition_id": "syn-harbour",
+      "season_id": "syn-harbour:2030",
+      "date_to": "2030-04-10"
+    },
+    "category": "matches",
+    "observed_fixtures": 2,
+    "expected_fixtures": 2,
+    "eligible_results": 2,
+    "expected_results": 2,
+    "expectation_evidence": "Two fixtures due by inclusive cutoff",
+    "as_of": "2030-04-10",
+    "matchdays_observed": 2,
+    "matchdays_expected": 2,
+    "field_eligible_counts": {
+      "match_id": 2,
+      "home_goals": 2,
+      "away_goals": 2,
+      "scorer_id": 0
+    },
+    "source_ids": [
+      "openligadb",
+      "openfootball_csv"
+    ],
+    "gaps": [],
+    "quality_report_id": "syn-qc"
+  },
+  "freshness": {
+    "scope": {
+      "competition_id": "syn-harbour",
+      "season_id": "syn-harbour:2030",
+      "date_to": "2030-04-10"
+    },
+    "checked_at_utc": "2030-04-10T12:00:00Z",
+    "source_observed_at_utc": "2030-04-10T12:00:00Z",
+    "source_change_token": null,
+    "materialized_at_utc": "2030-04-10T12:00:00Z",
+    "published_at_utc": "2030-04-10T12:00:00Z",
+    "data_as_of": "2030-04-10",
+    "policy": {
+      "mode": "latest_verified_historical"
+    },
+    "state": "fresh"
+  },
+  "available_fields": [
+    {
+      "category": "matches",
+      "fields": [
+        "match_id",
+        "home_goals",
+        "away_goals"
+      ]
+    }
+  ],
+  "manifest": {
+    "publication_manifest_id": "syn-pub",
+    "scope": {
+      "competition_id": "syn-harbour",
+      "season_id": "syn-harbour:2030",
+      "date_to": "2030-04-10"
+    },
+    "required_tables": [
+      "silver.matches",
+      "gold.league_statistics"
+    ],
+    "versions": [
+      {
+        "table_name": "silver.matches",
+        "delta_version": 1
+      },
+      {
+        "table_name": "gold.league_statistics",
+        "delta_version": 1
+      }
+    ],
+    "categories": [
+      "matches"
+    ],
+    "metric_ids": [
+      "total_goals"
+    ],
+    "quality_report_ids": [
+      "syn-qc"
+    ],
+    "source_checkpoint_refs": [
+      "item-openligadb",
+      "item-openfootball_csv"
+    ],
+    "validated_at_utc": "2030-04-10T12:00:00Z",
+    "as_of": "2030-04-10",
+    "status": "warning",
+    "warnings": [
+      "Optional scoreless event quarantined"
+    ]
+  },
+  "candidate_sources": [
+    "openligadb",
+    "openfootball_csv"
+  ],
+  "reasons": []
+}
