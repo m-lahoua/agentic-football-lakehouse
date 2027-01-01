@@ -1,5 +1,5 @@
 import re
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Protocol, Self
 from pydantic import Field, model_validator
 from .common import (Contract, Count, DataScope, Digest, ErrorInfo, Identifier, IngestionMode,
                      Positive, SourceID, UTC, check, digest, stable_id)
@@ -82,7 +82,7 @@ class CSVObservation(Observation):
 RawObservationEnvelope = Annotated[APIObservation | CSVObservation, Field(discriminator="source_id")]
 
 
-class IngestionManifestItem(Contract):
+class RetrievedObject(Contract):
     manifest_item_id: Identifier
     run_id: Identifier
     request_id: Identifier
@@ -90,10 +90,13 @@ class IngestionManifestItem(Contract):
     scope: DataScope
     mode: IngestionMode
     locator: Identifier
-    object_uri: Identifier
     source_version: Identifier | None = None
-    object_sha256: Digest
     retrieved_at_utc: UTC
+
+
+class IngestionManifestItem(RetrievedObject):
+    object_uri: Identifier
+    object_sha256: Digest
     byte_count: Count
     record_count: Count
     schema_fingerprint: Identifier
@@ -104,6 +107,22 @@ class IngestionManifestItem(Contract):
     def verify_status(self) -> Self:
         check((self.status == "failed") == (self.error is not None), "retrieval status/error mismatch")
         return self
+
+
+class RoundCheckpointKey(Contract):
+    source_id: Literal["openligadb"]
+    competition_id: Identifier
+    season_id: Identifier
+    matchday: Positive
+
+
+class FileCheckpointKey(Contract):
+    source_id: Literal["openfootball_csv"]
+    repository: Identifier
+    file_path: Identifier
+
+
+CheckpointKey = Annotated[RoundCheckpointKey | FileCheckpointKey, Field(discriminator="source_id")]
 
 
 class Checkpoint(Contract):
@@ -123,6 +142,16 @@ class RoundCheckpoint(Checkpoint):
     change_token_raw: Identifier
     source_updated_at_utc: UTC | None = None
 
+    @property
+    def key(self) -> RoundCheckpointKey:
+        return RoundCheckpointKey(source_id=self.source_id, competition_id=self.scope.competition_id,
+                                  season_id=self.scope.season_id, matchday=self.matchday)
+
+    @property
+    def checkpoint_ref(self) -> str:
+        return stable_id("source-checkpoint", self.source_id, self.scope.competition_id, self.scope.season_id,
+                         str(self.matchday), self.change_token_raw, self.manifest_item_id, self.object_sha256)
+
 
 class FileCheckpoint(Checkpoint):
     source_id: Literal["openfootball_csv"]
@@ -130,11 +159,21 @@ class FileCheckpoint(Checkpoint):
     file_path: Identifier
     blob_sha: Identifier
 
+    @property
+    def key(self) -> FileCheckpointKey:
+        return FileCheckpointKey(source_id=self.source_id, repository=self.repository, file_path=self.file_path)
+
+    @property
+    def checkpoint_ref(self) -> str:
+        return stable_id("source-checkpoint", self.source_id, self.repository, self.file_path, self.blob_sha,
+                         self.manifest_item_id, self.object_sha256)
+
 
 IngestionCheckpoint = Annotated[RoundCheckpoint | FileCheckpoint, Field(discriminator="source_id")]
 
 
 class IngestionResult(Contract):
+    schema_version: Literal["2.0.0"] = "2.0.0"
     scope: DataScope
     mode: IngestionMode
     manifest_item_ids: tuple[Identifier, ...]
@@ -142,17 +181,152 @@ class IngestionResult(Contract):
     new: Count
     changed: Count
     skipped: Count
-    checkpoint: IngestionCheckpoint
+    checkpoints: list[IngestionCheckpoint]
     warnings: tuple[Identifier, ...] = ()
 
     @model_validator(mode="after")
-    def verify_checkpoint(self) -> Self:
-        check(self.scope == self.checkpoint.scope, "checkpoint scope mismatch")
+    def verify_checkpoints(self) -> Self:
         if self.mode == "no_op":
             check(self.new == self.changed == 0, "no-op contains changes")
-        else:
-            check(self.checkpoint.manifest_item_id in self.manifest_item_ids, "missing persisted manifest")
+            check(not self.manifest_item_ids, "no-op contains ingestion manifests")
+            check(not self.checkpoints, "no-op contains checkpoints")
+        manifests = set(self.manifest_item_ids)
+        units = set()
+        for checkpoint in self.checkpoints:
+            check((self.scope.competition_id, self.scope.season_id) ==
+                  (checkpoint.scope.competition_id, checkpoint.scope.season_id), "checkpoint season mismatch")
+            check(checkpoint.manifest_item_id in manifests, "missing persisted manifest")
+            version = checkpoint.blob_sha if isinstance(checkpoint, FileCheckpoint) else None
+            unit = (checkpoint.key, version)
+            check(unit not in units, "duplicate checkpoint")
+            units.add(unit)
         return self
+
+
+class OpenLigaRetrieval(Contract):
+    source_id: Literal["openligadb"]
+    league_shortcut: Identifier
+    matchday: Positive | None = None
+
+
+class BronzeWriteRequest(Contract):
+    retrieval: RetrievedObject
+    source: Annotated[OpenLigaRetrieval | FileCheckpointKey, Field(discriminator="source_id")]
+    retrieval_started_at_utc: UTC
+
+    @model_validator(mode="after")
+    def verify_retrieval(self) -> Self:
+        check(self.retrieval.source_id == self.source.source_id, "retrieval source mismatch")
+        check(self.retrieval.mode != "no_op", "no-op cannot persist an object")
+        scope = self.retrieval.scope
+        check(not (scope.date_from or scope.date_to or scope.team_ids), "acquisition requires a season scope")
+        check(self.retrieval_started_at_utc <= self.retrieval.retrieved_at_utc, "reversed retrieval window")
+        if isinstance(self.source, FileCheckpointKey):
+            check(self.retrieval.source_version is not None, "CSV retrieval requires its blob version")
+        return self
+
+
+class BronzePersistenceReceipt(Contract):
+    request: BronzeWriteRequest
+    manifest: IngestionManifestItem
+    persisted_at_utc: UTC
+    matchday_counts: dict[Positive, Count] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def verify_persistence(self) -> Self:
+        manifest = self.manifest
+        check(manifest.status == "persisted", "successful manifest required")
+        check(manifest.model_dump(include=set(RetrievedObject.model_fields)) == self.request.retrieval.model_dump(),
+              "manifest does not match retrieval")
+        check(self.persisted_at_utc >= manifest.retrieved_at_utc, "persistence predates retrieval")
+        source = self.request.source
+        if isinstance(source, OpenLigaRetrieval):
+            check(sum(self.matchday_counts.values()) == manifest.record_count, "matchday record count mismatch")
+            if source.matchday is not None:
+                check(self.matchday_counts.keys() == {source.matchday}, "wrong matchday in receipt")
+        else:
+            check(not self.matchday_counts, "CSV receipt has matchday counts")
+        return self
+
+
+class BronzePersistenceError(RuntimeError):
+    """Persistence did not produce a receipt. Retry only when the error permits it."""
+
+    def __init__(self, error: ErrorInfo) -> None:
+        super().__init__(error.message)
+        self.error = error
+
+
+class BronzeWriter(Protocol):
+    """Persist exact bytes, observations, lineage and manifest, or raise BronzePersistenceError."""
+
+    def persist(self, raw_bytes: bytes, request: BronzeWriteRequest) -> BronzePersistenceReceipt: ...
+
+
+class RoundTokenWindow(Contract):
+    key: RoundCheckpointKey
+    token_before: Identifier
+    checked_before_utc: UTC
+    token_after: Identifier
+    checked_after_utc: UTC
+
+
+class CheckpointAdvance(Contract):
+    checkpoint: IngestionCheckpoint
+    receipt: BronzePersistenceReceipt
+    expected: IngestionCheckpoint | None
+    token_window: RoundTokenWindow | None = None
+
+    @model_validator(mode="after")
+    def verify_receipt(self) -> Self:
+        checkpoint, receipt = self.checkpoint, self.receipt
+        manifest, source = receipt.manifest, receipt.request.source
+        check(self.expected is None or self.expected.key == checkpoint.key, "wrong expected checkpoint key")
+        check(checkpoint.source_id == manifest.source_id and checkpoint.scope == manifest.scope
+              and checkpoint.manifest_item_id == manifest.manifest_item_id
+              and checkpoint.object_sha256 == manifest.object_sha256
+              and checkpoint.persisted_at_utc == receipt.persisted_at_utc, "checkpoint does not match receipt")
+        if isinstance(checkpoint, RoundCheckpoint):
+            check(isinstance(source, OpenLigaRetrieval) and checkpoint.league_shortcut == source.league_shortcut
+                  and receipt.matchday_counts.get(checkpoint.matchday) == checkpoint.record_count,
+                  "round not covered by receipt")
+            window = self.token_window
+            check(window is not None and window.key == checkpoint.key
+                  and window.token_before == window.token_after == checkpoint.change_token_raw
+                  and window.checked_before_utc <= receipt.request.retrieval_started_at_utc
+                  and manifest.retrieved_at_utc <= window.checked_after_utc == checkpoint.checked_at_utc,
+                  "round token must match before and after retrieval")
+        else:
+            check(self.token_window is None and source == checkpoint.key and checkpoint.blob_sha == manifest.source_version
+                  and checkpoint.record_count == manifest.record_count, "file not covered by receipt")
+        return self
+
+
+class CheckpointStoreError(RuntimeError):
+    """The checkpoint store could not complete the operation."""
+
+
+class CheckpointConflictError(CheckpointStoreError):
+    """The stored checkpoint differs from the expected checkpoint and the proposed checkpoint."""
+
+
+class SourceCheckpointCheck(Contract):
+    key: CheckpointKey
+    checked_at_utc: UTC
+    observed_version: Identifier | None
+
+
+class CheckpointStore(Protocol):
+    """Save the current value and immutable evidence atomically. An exact replay preserves the current value."""
+
+    def get_checkpoint(self, key: CheckpointKey) -> IngestionCheckpoint | None: ...
+    def get_checkpoint_evidence(self, checkpoint_ref: Identifier) -> IngestionCheckpoint | None: ...
+
+    def list_for_season(self, competition_id: Identifier, season_id: Identifier,
+                        *, source_id: SourceID | None = None) -> tuple[IngestionCheckpoint, ...]: ...
+
+    def save_checkpoint(self, advance: CheckpointAdvance) -> None: ...
+    def record_source_checks(self, checks: tuple[SourceCheckpointCheck, ...]) -> None: ...
 
 
 def csv_score(value: str) -> tuple[int, int] | None:

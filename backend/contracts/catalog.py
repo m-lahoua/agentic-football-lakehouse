@@ -39,6 +39,11 @@ class RegistryEntry(Contract):
     source_references: tuple[Identifier, ...]
 
 
+class SeasonTeamOption(Contract):
+    team_id: Identifier
+    name: Identifier
+
+
 class SchemaColumn(Contract):
     name: Identifier
     spark_type: Identifier
@@ -82,6 +87,7 @@ class QualityReport(Contract):
     rejected: Count
     status: QualityStatus
     versions: tuple[TableVersionRef, ...]
+    candidate_ref: Identifier | None = None
 
     @model_validator(mode="after")
     def verify_resolution(self) -> Self:
@@ -146,6 +152,7 @@ class PublicationManifest(Contract):
     def check_versions(self) -> Self:
         names = {v.table_name for v in self.versions}
         check(len(names) == len(self.versions), "ambiguous version")
+        check(len(set(self.source_checkpoint_refs)) == len(self.source_checkpoint_refs), "duplicate checkpoint evidence")
         if self.status in (QualityStatus.PASSED, QualityStatus.WARNING):
             check(set(self.required_tables) <= names, "incomplete publication")
             check(any(n.startswith("silver.") for n in names) and any(n.startswith("gold.") for n in names), "missing layer")
@@ -175,18 +182,22 @@ class AvailabilityResponse(Contract):
     def check_readiness(self) -> Self:
         scope = self.request.scope
         check(self.coverage.scope == self.freshness.scope == scope, "inconsistent scopes")
-        check(self.manifest is None or self.manifest.scope == scope, "wrong publication scope")
+        m, c = self.manifest, self.coverage
+        if m is not None:
+            check(m.scope == scope, "wrong publication scope")
+            check(c.as_of == self.freshness.data_as_of == m.as_of and c.quality_report_id in m.quality_report_ids,
+                  "coverage or freshness is not bound to the publication")
+            if len(m.source_checkpoint_refs) > 1:
+                check(self.freshness.source_change_token is None, "multi-unit freshness has no single source token")
         if self.status != AvailabilityStatus.READY:
             check(bool(self.reasons), "gap explanation required")
             return self
-        m, c = self.manifest, self.coverage
         check(m is not None and m.status in (QualityStatus.PASSED, QualityStatus.WARNING), "verified manifest required")
-        check(self.freshness.state == "fresh" and c.quality_report_id in m.quality_report_ids, "stale or unverified data")
+        check(self.freshness.state == "fresh", "stale data")
         check(set(self.request.required_metrics) <= set(m.metric_ids), "missing metric")
         available = {(r.category, f) for r in self.available_fields for f in r.fields}
         check(all((r.category, f) in available for r in self.request.required_data for f in r.fields), "missing fields")
-        check(self.freshness.policy == self.request.freshness_policy and c.as_of == m.as_of,
-              "coverage or freshness policy mismatch")
+        check(self.freshness.policy == self.request.freshness_policy, "freshness policy mismatch")
         check(not c.gaps and c.expected_fixtures == c.observed_fixtures, "incomplete fixture coverage")
         result_fields = {"home_goals", "away_goals", "half_time_home_goals", "half_time_away_goals"}
         needs_results = bool(self.request.required_metrics or any(f in result_fields
@@ -219,14 +230,17 @@ class CatalogReader(Protocol):
     def list_sources(self) -> tuple[SourceRegistration, ...]: ...
     def list_supported_scopes(self, country_id: str | None) -> tuple[RegistryEntry, ...]: ...
     def resolve_scope(self, competition_id: str, season_id: str) -> RegistryEntry | None: ...
+    def list_season_teams(self, competition_id: Identifier, season_id: Identifier) -> tuple[SeasonTeamOption, ...]: ...
     def get_table_descriptor(self, table_name: str) -> TableDescriptor: ...
     def check_availability(self, request: AvailabilityRequest) -> AvailabilityResponse: ...
     def get_kpi_definitions(self) -> tuple[KPIDefinition, ...]: ...
     def get_publication_manifest(self, manifest_id: str) -> PublicationManifest: ...
+    def get_quality_report(self, report_id: Identifier) -> QualityReport | None: ...
 
 
 class CatalogPublisher(Protocol):
-    def publish_verified_scope(self, manifest: PublicationManifest) -> PublicationManifest: ...
+    def publish_verified_scope(self, manifest: PublicationManifest, coverage: tuple[CoverageRecord, ...],
+                               freshness: FreshnessRecord, *, expected_manifest_id: Identifier | None) -> PublicationManifest: ...
 
 
 def source_registrations() -> tuple[SourceRegistration, ...]:

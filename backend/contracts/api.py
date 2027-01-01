@@ -2,10 +2,10 @@ from datetime import date
 from typing import Annotated, Literal, Protocol, Self
 from pydantic import Field, model_validator
 from .agents import ClarificationRequest, ClarificationResponse, verify_scopes
-from .catalog import AvailabilityRequest, AvailabilityResponse, QualityReport, RegistryEntry
+from .catalog import AvailabilityRequest, AvailabilityResponse, QualityReport, RegistryEntry, SeasonTeamOption
 from .common import (AnalysisState, Contract, Count, DataScope, ErrorInfo, Identifier, UTC, check)
 from .dashboards import DashboardDatasetResponse, DashboardSpec
-from .engineering import ApprovalDecision
+from .engineering import ApprovalDecision, ApprovalRequest
 from .gold import KPIDefinition
 from .monitoring import BenchmarkSummary, RunMetric
 from .sql import TemplateParameters
@@ -137,10 +137,12 @@ ENDPOINTS = (
     ("GET", "/api/dashboards/{id}/datasets/{dataset_id}", Page, DashboardDatasetResponse, 200),
     ("GET", "/api/catalog/countries", None, list[Country], 200),
     ("GET", "/api/catalog/competitions", CompetitionFilter, list[RegistryEntry], 200),
+    ("GET", "/api/catalog/competitions/{competition_id}/seasons/{season_id}/teams", None, list[SeasonTeamOption], 200),
     ("GET", "/api/catalog/coverage", AvailabilityRequest, AvailabilityResponse, 200),
     ("GET", "/api/catalog/kpis", None, list[KPIDefinition], 200),
     ("GET", "/api/operations/runs", Page, list[RunMetric], 200),
     ("GET", "/api/operations/runs/{id}", None, RunDetail, 200),
+    ("GET", "/api/operations/approvals/{id}", None, ApprovalRequest, 200),
     ("POST", "/api/operations/approvals/{id}", ApprovalDecision, ApprovalDecision, 200),
     ("GET", "/api/operations/benchmarks", Page, list[BenchmarkSummary], 200),
     ("GET", "/health", None, Health, 200),

@@ -1,0 +1,15 @@
+{
+  "approval_id": "syn-approve-alias",
+  "request_id": "syn-analysis",
+  "scope": {
+    "competition_id": "syn-harbour",
+    "season_id": "syn-harbour:2030"
+  },
+  "operation": {
+    "operation_id": "map_team_alias",
+    "reviewed_mapping_id": "syn-reviewed-beacon-alias"
+  },
+  "reason": "Review the proposed Beacon team alias before reconciliation.",
+  "evidence": ["syn-ambiguous-team-finding"],
+  "requested_at_utc": "2030-04-10T12:00:00Z"
+}

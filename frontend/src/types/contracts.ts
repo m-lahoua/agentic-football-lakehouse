@@ -10,6 +10,12 @@ export type AgenticRequest = {
   idempotency_key: string;
 };
 
+export type AliasOperation = {
+  schema_version?: "1.0.0";
+  operation_id: "map_team_alias";
+  reviewed_mapping_id: string;
+};
+
 export type AnalysisAccepted = {
   schema_version?: "1.0.0";
   request_id: string;
@@ -39,6 +45,17 @@ export type ApprovalDecision = {
   decision: "approved" | "rejected";
   actor_id: string;
   decided_at_utc: string;
+};
+
+export type ApprovalRequest = {
+  schema_version?: "1.0.0";
+  approval_id: string;
+  request_id: string;
+  scope: DataScope;
+  operation: HeaderOperation | ScoreOperation | DateOperation | AliasOperation | DeduplicateOperation | ReconcileOperation | QuarantineOperation | SchemaOperation;
+  reason: string;
+  evidence: Array<string>;
+  requested_at_utc: string;
 };
 
 export type AvailabilityRequest = {
@@ -224,6 +241,18 @@ export type DatasetDescriptor = {
   warnings?: Array<string>;
 };
 
+export type DateOperation = {
+  schema_version?: "1.0.0";
+  operation_id: "normalize_date";
+  source_field: "Date" | "matchDateTime" | "matchDateTimeUTC";
+};
+
+export type DeduplicateOperation = {
+  schema_version?: "1.0.0";
+  operation_id: "deduplicate_fixture";
+  fixture_registry_version: string;
+};
+
 export type ErrorInfo = {
   schema_version?: "1.0.0";
   code: "unsupported_scope" | "source_unavailable" | "rate_limited" | "invalid_payload" | "schema_mismatch" | "ambiguous_entity" | "conflicting_result" | "failed_quality" | "insufficient_coverage" | "invalid_sql" | "query_failed" | "budget_exceeded" | "cancelled" | "approval_required" | "internal_error";
@@ -281,6 +310,12 @@ export type FreshnessRecord = {
   data_as_of: string | null;
   policy: FreshnessPolicy;
   state: "fresh" | "stale" | "unknown";
+};
+
+export type HeaderOperation = {
+  schema_version?: "1.0.0";
+  operation_id: "normalize_header";
+  source_header: "Round" | "Matchday";
 };
 
 export type Health = {
@@ -518,9 +553,16 @@ export type QualityReport = {
   rejected: number;
   status: QualityStatus;
   versions: Array<TableVersionRef>;
+  candidate_ref?: string | null;
 };
 
 export type QualityStatus = "passed" | "warning" | "blocked" | "not_evaluated" | "not_available";
+
+export type QuarantineOperation = {
+  schema_version?: "1.0.0";
+  operation_id: "quarantine_invalid";
+  finding_id: string;
+};
 
 export type QueryRequest = {
   schema_version?: "1.0.0";
@@ -553,6 +595,12 @@ export type QueryResult = {
   truncated: boolean;
   elapsed_ms: number;
   validation_status: "verified";
+};
+
+export type ReconcileOperation = {
+  schema_version?: "1.0.0";
+  operation_id: "reconcile_sources";
+  reconciliation_policy_id: string;
 };
 
 export type RegistryEntry = {
@@ -619,6 +667,24 @@ export type Scatter = {
   x_label?: string | null;
   y_label?: string | null;
   type: "scatter";
+};
+
+export type SchemaOperation = {
+  schema_version?: "1.0.0";
+  operation_id: "map_compatible_schema";
+  reviewed_mapping_id: string;
+};
+
+export type ScoreOperation = {
+  schema_version?: "1.0.0";
+  operation_id: "parse_score";
+  source_field: "FT";
+};
+
+export type SeasonTeamOption = {
+  schema_version?: "1.0.0";
+  team_id: string;
+  name: string;
 };
 
 export type Snapshot = {

@@ -3,8 +3,9 @@ import re
 from typing import Annotated, Literal, Protocol, Self
 from pydantic import Field, model_validator
 from .agents import verify_scopes
+from .catalog import PublicationManifest
 from .common import (AvailabilityStatus, Contract, Count, DataScope, Identifier, Measure,
-                     Positive, SAFE_INT, TableVersionRef, check, utc_only)
+                     Positive, QualityStatus, SAFE_INT, TableVersionRef, check, utc_only)
 from .gold import KPI_REGISTRY
 
 Scalar = str | bool | Annotated[int, Field(ge=-SAFE_INT, le=SAFE_INT)] | float | None
@@ -50,9 +51,26 @@ class Snapshot(Contract):
     versions: Annotated[tuple[TableVersionRef, ...], Field(min_length=1)]
 
     @model_validator(mode="after")
-    def unique_versions(self) -> Self:
-        check(len({v.table_name for v in self.versions}) == len(self.versions), "ambiguous snapshot")
+    def unique_references(self) -> Self:
+        check(len(set(self.manifest_ids)) == len(self.manifest_ids), "duplicate snapshot manifest")
+        check(len(set(self.versions)) == len(self.versions), "duplicate snapshot table version")
+        if len(self.manifest_ids) == 1:
+            check(len({v.table_name for v in self.versions}) == len(self.versions), "ambiguous single publication snapshot")
         return self
+
+    def resolve_publications(self, scopes: tuple[DataScope, ...],
+                             manifests: tuple[PublicationManifest, ...]) -> dict[DataScope, PublicationManifest]:
+        """Bind each requested scope to verified catalog evidence and check the exact version union."""
+        check(len(manifests) == len(self.manifest_ids)
+              and {manifest.publication_manifest_id for manifest in manifests} == set(self.manifest_ids),
+              "snapshot manifest mismatch")
+        by_scope = {manifest.scope: manifest for manifest in manifests}
+        check(len(by_scope) == len(manifests) == len(scopes) and by_scope.keys() == set(scopes), "snapshot scope mismatch")
+        check(all(manifest.status in (QualityStatus.PASSED, QualityStatus.WARNING) for manifest in manifests),
+              "snapshot requires verified publications")
+        check({version for manifest in manifests for version in manifest.versions} == set(self.versions),
+              "snapshot version mismatch")
+        return by_scope
 
 
 class TemplateParameters(Contract):
@@ -77,6 +95,7 @@ class QueryRequest(Contract):
     @model_validator(mode="after")
     def query_source(self) -> Self:
         verify_scopes(self.scopes)
+        check(len(self.scopes) == len(self.snapshot.manifest_ids), "one publication per query scope required")
         check(bool(self.sql) != bool(self.analysis_template_id), "choose SQL or template")
         check(self.parameters is None or bool(self.analysis_template_id), "template parameters require a template")
         return self

@@ -46,6 +46,6 @@ $env:TYPESCRIPT_PACKAGE_PATH = (Resolve-Path .local/contract-tools/node_modules/
 node tools/check_contract_examples.cjs
 ```
 
-Expect **27 pytest passes** with both samples, or **26 passes and one sample test skipped** when the samples are absent. The loader verifies 17 synthetic tables in a scratch namespace. The smoke run verifies both PostgreSQL databases, Delta operations, the Spark Python worker, and the Airflow DAG. It reports that Spark Connect returned `42`. The TypeScript checker verifies 11 fixture files.
+Expect pytest to pass with no skips when Compose is healthy and both samples are available. The loader verifies 17 synthetic tables in a scratch namespace. The smoke run verifies both PostgreSQL databases, Delta operations, the Spark Python worker, and the Airflow DAG. It reports that Spark Connect returned `42`. The TypeScript checker verifies the public API and dashboard fixtures.
 
 On Bash, use `python3.14 -m venv .venv`, `source .venv/bin/activate`, `pip install -r requirements.txt`, and `npm` in place of the corresponding PowerShell commands. Set variables with `export`, such as `export RUN_INFRA_TESTS=1` and `export TYPESCRIPT_PACKAGE_PATH="$PWD/.local/contract-tools/node_modules/typescript"`.

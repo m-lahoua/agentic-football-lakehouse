@@ -34,6 +34,12 @@ class CandidateInput(Contract):
     scope: DataScope
     staging_ref: Identifier
     fields: tuple[Identifier, ...] = ()
+    source_checkpoint_refs: tuple[Identifier, ...] = ()
+
+    @model_validator(mode="after")
+    def unique_inputs(self) -> Self:
+        check(len(set(self.source_checkpoint_refs)) == len(self.source_checkpoint_refs), "duplicate candidate checkpoint")
+        return self
 
 
 class Profile(Contract):
@@ -159,6 +165,7 @@ class MergeRequest(Contract):
     def verified(self) -> Self:
         check(self.validation.scope == self.candidate.scope and self.validation.status in ("passed", "warning"),
               "verified candidate required")
+        check(self.validation.candidate_ref == self.candidate.staging_ref, "quality report belongs to another candidate")
         return self
 
 
@@ -166,6 +173,7 @@ class RefreshRequest(Contract):
     scope: DataScope
     metric_ids: tuple[Identifier, ...]
     silver_versions: Annotated[tuple[TableVersionRef, ...], Field(min_length=1)]
+    silver_quality_report_id: Identifier
     as_of: date
     context: RunContext
 
@@ -173,6 +181,7 @@ class RefreshRequest(Contract):
     def silver_inputs(self) -> Self:
         from .gold import KPI_REGISTRY
         check(all(v.table_name.startswith("silver.") for v in self.silver_versions), "Silver inputs required")
+        check(len({v.table_name for v in self.silver_versions}) == len(self.silver_versions), "ambiguous Silver inputs")
         check(set(self.metric_ids) <= KPI_REGISTRY.keys(), "unregistered metric")
         return self
 
@@ -238,7 +247,14 @@ class JobReader(Protocol):
     def get_job_result(self, job_id: str) -> JobResult | None: ...
 
 
+class ApprovalPort(Protocol):
+    def get_approval_request(self, approval_id: Identifier) -> ApprovalRequest | None: ...
+    def submit_approval_decision(self, decision: ApprovalDecision) -> ApprovalDecision: ...
+
+
 class QualityPort(Protocol):
+    def list_pending_checkpoint_refs(self, competition_id: Identifier, season_id: Identifier) -> tuple[Identifier, ...]: ...
+    def prepare_candidate(self, scope: DataScope, source_checkpoint_refs: tuple[Identifier, ...]) -> CandidateInput: ...
     def profile_data(self, candidate: CandidateInput) -> Profile: ...
     def detect_anomalies(self, request: RuleRequest) -> QualityReport: ...
     def validate_data(self, request: RuleRequest) -> QualityReport: ...

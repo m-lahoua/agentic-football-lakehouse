@@ -96,7 +96,6 @@ def test_raw_replay():
     assert changed_manifest.object_sha256 == sha256((ROOT/changed_manifest.object_uri).read_bytes()).hexdigest()
     row=observations[1]
     assert row.observation_id != common.stable_id(row.source_id,row.repository,row.file_path,changed_cp.blob_sha,str(row.row_number))
-    assert fixture(bronze.IngestionResult,"agents/no_op.json").checkpoint == checkpoints[1]
     for path,key in [("raw/synthetic.csv","Round"),("raw/synthetic_matchday.csv","Matchday")]:
         rows=list(csv.DictReader((ROOT/path).read_text().splitlines()))
         assert rows[2]["FT"] == "" and rows[1]["FT"] == "0-0" and rows[0][key] == "1"

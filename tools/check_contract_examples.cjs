@@ -6,6 +6,7 @@ const root = path.resolve(__dirname, "..");
 const entry = path.join(root, "frontend", "src", "types", "examples.ts");
 const examples = {
   "api/accepted": "AnalysisAccepted",
+  "api/approval_request": "ApprovalRequest",
   "api/baseline": "CreateAnalysisRequest",
   "api/agentic": "CreateAnalysisRequest",
   "api/completed": "AnalysisStatusResponse",

@@ -8,13 +8,13 @@ Every file here is independently created test data. The three published fixtures
 | bronze | Validate observation envelopes, exact stored byte hashes, retrieval links and source-specific checkpoints. Replaying the unchanged blob preserves observation IDs. |
 | silver | JSON row arrays named after physical tables. quarantine.json belongs to quarantine.records. The event sample contains the flagged event. |
 | gold | Hand-checked facts and cutoff aggregates. Beacon and Quay have two played matches each through April 10. Ferry has no eligible matches. League goals count each match once. |
-| catalog | Per-scope availability responses. Combine ready and missing for a multi-edition request. Unknown expectations and missing historical results are distinct from future fixtures. |
-| agents | Engineering request, terminal outcomes, jobs awaiting execution or approval, and unchanged-file ingestion result. |
+| catalog | Per-scope availability and quality responses. Published checkpoint references resolve to the immutable evidence in `bronze/checkpoints.json`. Combine ready and missing for a multi-edition request. |
+| agents | Engineering request, terminal outcomes, jobs awaiting execution or approval, and an unchanged-file ingestion result with an empty checkpoint list. |
 | dashboards | Verified result and descriptor-based dashboard, single chart, empty scalar and intentionally invalid chart. |
-| api | Request branches, accepted, progress and completed responses. |
+| api | Request branches, accepted, progress and completed responses, and an approval request for a reviewed alias. |
 | monitoring | Baseline/agentic usage and illustrative records for each benchmark. All measurements in these files are synthetic placeholders. |
 
-Member 1 can deserialize agent and Bronze examples to mock downstream jobs. Member 2 uses raw bytes and observation links to test Silver and catalog publication. Member 3 can serve the query and dashboard examples from memory. Member 4 can use the Silver rows immediately and the API and dashboard JSON for renderer development.
+Members 1 and 2 can use the original and changed CSV manifests and checkpoints to exercise the Bronze receipt and checkpoint update for the same file key. The ingestion contract tests also cover a 34-matchday season and targeted round updates. Member 2 uses raw bytes and observation links to test Silver and catalog publication. Member 3 can serve the query and dashboard examples from memory. Member 4 can use the Silver rows immediately and the API and dashboard JSON for renderer development.
 
 Use the [local verification workflow](../../README.md#verify-locally-after-pulling-or-before-merging) to run the suite and load the synthetic Delta tables. The loader uses a unique scratch namespace by default. Add `--contract-names` to register the exact qualified names, such as `silver.matches`, when those names are free. The loader refuses to replace existing tables. The printed run ID can be passed to `--existing-run` to register the same files again after Spark restarts.
 

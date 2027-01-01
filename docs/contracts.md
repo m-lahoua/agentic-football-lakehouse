@@ -232,9 +232,19 @@ Relationships include `season_id -> silver.seasons`.
 
 ## Acquisition, reconciliation and publication
 
-API observation IDs use source, native match ID and canonical payload SHA-256. CSV observation IDs use source, repository, path, opaque Git blob version and one-based data-row number. Canonical record hashing uses sorted compact JSON with Unicode preserved. The manifest hashes exact object bytes, including encoding, BOM and line endings. An identical replay can create another manifest and observation link. Changed content creates a new observation version. Commit Bronze bytes and the retrieval manifest before advancing its checkpoint. Retain the last verified downstream publication separately.
+API observation IDs use source, native match ID and canonical payload SHA-256. CSV observation IDs use source, repository, path, opaque Git blob version and one-based data-row number. Canonical record hashing uses sorted compact JSON with Unicode preserved. Retain the last verified downstream publication separately.
 
-Check the opaque token at `/getlastchangedate/{shortcut}/{season_start}/{matchday}`. Retrieve `/getmatchdata/{shortcut}/{season_start}` for full refreshes and append the matchday for a changed round. Recheck historical corrections according to freshness policy. The token alone establishes no UTC instant. CSV has file-level version evidence. A removed file raises a reconciliation warning and retains published canonical evidence.
+**Bronze persistence.** Member 1 passes the exact response bytes and `BronzeWriteRequest` to Member 2's `BronzeWriter`. The request identifies the retrieval, its UTC window, and the native target. Member 2 checks the target against the existing source registry, decodes the bytes into the existing Bronze observation envelopes, and hashes the exact response bytes for the ingestion manifest.
+
+The writer returns `BronzePersistenceReceipt` only after the raw object, observations, observation-to-manifest links, and persisted manifest are durable. The receipt exposes the manifest ID, raw URI, SHA-256, byte and record counts, and counts by matchday for OpenLigaDB. Matchday counts come from the persisted records' native round. An explicit zero requires evidence that the response covered an empty round. Publish the persisted manifest after the other writes. On failure, raise `BronzePersistenceError` with `ErrorInfo`. Partial writes or a failed audit manifest provide no checkpoint evidence.
+
+**OpenLigaDB consistency.** For a full-season fetch at `/getmatchdata/{shortcut}/{season_start}`, read each expected matchday's opaque token at `/getlastchangedate/{shortcut}/{season_start}/{matchday}` before starting the request, then read the tokens again after receiving the payload. Apply the same check around an incremental matchday request. Advance only a complete retrieval unit with matching token reads for that round, competition and season. A token first seen after the payload cannot label it. If a token is unavailable, changes, or the response cannot be trusted to reflect the bracketed reads, leave that checkpoint unchanged. A targeted refetch with fresh before-and-after reads can establish new evidence. Use the provider token as an opaque value and record the observation times in UTC. Recheck historical corrections according to freshness policy.
+
+**FootballCSV consistency.** Resolve the repository, path and Git blob version before fetching and tie the bytes to that version using an immutable reference or verification against the blob. The latest checkpoint value for a file carries its blob version. A removed file raises a reconciliation warning and retains published canonical evidence.
+
+**Checkpoint advancement and retry.** OpenLigaDB keys use source, competition, season and matchday. FootballCSV keys use source, repository and path. Acquire complete retrieval units using a season scope without analytical date or team filters. Read the prior checkpoint before version discovery or payload retrieval and pass it with the receipt to `save_checkpoint` in a `CheckpointAdvance`. `expected=None` means the key was absent. In one PostgreSQL transaction, compare against the expected value, save immutable evidence at `checkpoint.checkpoint_ref`, and advance the current value. A retry of already recorded identical evidence succeeds without changing the current value, even after a newer version advances. Conflicting evidence or a failed comparison raises `CheckpointConflictError`. Reload and reassess source evidence after a conflict. A database failure raises `CheckpointStoreError` and can leave the commit outcome unknown.
+
+When Bronze succeeds and PostgreSQL fails, retry with the same receipt, checkpoint and expected value. To recover a receipt, replay the same `manifest_item_id`, retrieval metadata and bytes. The writer resumes incomplete writes or recovers the original receipt using the persisted manifest's commit time. Reject a reused manifest ID with conflicting input. Enforce the existing observation and lineage keys across retries and concurrent writes. A distinct retrieval may record new lineage for known observations. Results include confirmed checkpoint saves only. One season ingestion manifest can support all 34 verified Bundesliga matchday checkpoints. A no-op reports empty checkpoint and manifest lists. An unconfirmed checkpoint save remains pending or failed until verified.
 
 Read CSV as UTF-8-SIG with comma delimiter. Normalize whitespace and accept exactly one round header. Parse the English weekday/month date with a controlled English locale. A blank FT is unknown and malformed FT needs a finding. A valid score in the verified historical result format supports completed status. API false finished establishes not_finished. Preserve date-only precision. For JSON require a unique matching resultTypeKind and independent nonnegative home/away values. Never multiply goals by exploding results and events together. Nullable stadium, attendance and scorer information stays unknown. Normalize invalid scorer IDs and blank scorer names to null.
 
@@ -312,14 +322,37 @@ Fixture counts, due-result counts and per-field eligible counts have separate de
 
 Short discovery, profile, validation and catalog operations return typed observations. Long ingestion, transformation, merge and refresh calls return JobRef. Poll JobReader for status and terminal output. Check durable evidence and idempotency before retrying. Source handlers accept configured source and object keys. Transformations accept only the operation union. For reviewed alias/schema changes bind the exact operation, scope, parent request, approval ID and authorized actor. The service must authenticate the decision, enforce the review policy, and validate staging and registry references. Approval_required waits for a decision.
 
-Engineering advances through ingestion, profiling, finding review, bounded approved transformations, revalidation, Silver commit, Gold refresh, and verified publication. CatalogPublisher.publish_verified_scope is the publication operation. CatalogReader.check_availability verifies readiness. Analytics has read-only catalog access. Typed references keep raw payloads and private reasoning outside agent state. The parent allocates one budget across children and retries. Validate each child against remaining budget and resolved scope, debit usage centrally, record gap fingerprints, and terminate on unchanged evidence, unsupported coverage, cancellation or exhausted budget. A service rechecks catalog state after engineering completion before running a query.
+The parent allocates one budget across children and retries. Validate each child against the remaining budget and resolved scope, record gap fingerprints, and stop on unsupported coverage, cancellation, exhausted budget or a repeated gap without actionable work. Recheck the catalog after engineering completes and before running a query.
+
+### Durable state and retries
+
+| Store | Data and evidence |
+|---|---|
+| Persistent file storage | Original JSON and CSV response bytes, including the original encoding, BOM and line endings. |
+| Delta Lake | Bronze, Silver, Gold, quarantine, observations, lineage and ingestion manifests. |
+| PostgreSQL | Current checkpoints and immutable checkpoint evidence, latest source checks, candidate and job references, terminal job results, workflow state, approvals, publication manifests, coverage and freshness metadata. |
+
+**Source ingestion.** Checkpoint advancement records acquisition. A `checkpoint_ref` identifies the retrieval unit, its upstream version and the durable ingestion manifest and byte hash. Resolve it through `CheckpointStore.get_checkpoint_evidence`. `PublicationManifest.source_checkpoint_refs` holds these evidence IDs. Multiple matchdays can point back to the same full-season ingestion manifest through different checkpoint references. Keep historical evidence resolvable for as long as retained publications use it.
+
+**Downstream processing.** Member 1 calls `QualityPort.list_pending_checkpoint_refs` for the competition-season after each ingestion attempt, including a no-op. Member 2 compares the current checkpoint evidence with the evidence covered by the active season publication. With no publication, eligible current checkpoints are pending. A newer complete version supersedes an older pending version for the same unit. History remains in Bronze. When work is pending, Member 1 obtains the required current checkpoint references and calls `prepare_candidate`. Member 2 registers a durable `CandidateInput.staging_ref` for the season and exact input set. Resolve each checkpoint to its persisted ingestion manifest, join `bronze.observation_ingestions`, and select the addressed matchday for OpenLigaDB or the exact file version for FootballCSV. Include a round from a season payload only when its checkpoint is eligible. Member 1 passes the candidate into profiling and validation, then submits the reviewed candidate and its matching quality report for Silver merge. A transformation that changes the staged contents must return a new output reference and be revalidated before merge.
+
+Prepare the same immutable candidate reference again for the same scope and pinned inputs. Resolve it in any worker using the durable evidence, including after a service restart. Keep candidate evidence available for pending jobs and retries. A failed merge or refresh leaves the candidate's evidence pending until a verified publication includes it. Resume from the last valid job output when its inputs still match. Reprocessing may reuse existing observations and candidate evidence without fetching source bytes again. Use the last verified Silver version as the baseline for incremental processing or rebuild from the pinned candidate. Keep unfinished Silver writes out of the published view.
+
+**Verified publication.** Member 1 takes the exact Silver version set and quality report ID from Member 2's successful merge result and passes them to Member 4 in `RefreshRequest`. Member 4 resolves the report and verifies that it covers the request scope and pinned Silver versions with passed or warning status. The refresh returns `ProcessingResult` with committed Gold versions, quality and lineage. Preserve the input version evidence with the refresh job. Rebuild the affected competition-season and its materialized cutoffs when scores, dates or result eligibility change. Include cutoffs that lost a fixture as well as those that gained one. The existing KPI definitions still apply.
+
+Member 2 verifies the Gold input lineage against the Silver versions being published. Invoke `CatalogPublisher.publish_verified_scope` with the manifest, its coverage and freshness, and the previously active manifest ID. Publish the exact versions, the matching quality reports and the complete set of source checkpoint evidence used by the season, including unchanged units. In one PostgreSQL transaction, verify the active manifest ID, store the immutable publication and its metadata, and activate it. A failed validation or competing publication leaves the previous verified version available. Retrying an identical publication ID is safe. Any response carrying a publication uses that publication's cutoff and quality reference, including when stale. A filtered availability response can expose a verified scope-specific manifest with the same pinned versions and matching coverage. Such a projection leaves the season's processing progress and active publication intact.
+
+**Freshness.** Member 1 records a `SourceCheckpointCheck` for each checked unit. Record the observed opaque token or blob version, or null when the source did not provide usable evidence. Keep the latest check by unit and ignore older replayed checks. For a season, compare the latest relevant checks with all required units of the published evidence. Under a maximum-age policy each required check must pass the age limit. Missing evidence leaves freshness unknown. A confirmed newer version makes the covered publication stale. A no-op can update the latest check and the evaluated `FreshnessRecord.checked_at_utc` and state. The source observation, materialization and publication timestamps stay pinned to their evidence. `source_change_token` is for single-unit evidence and is null for a multi-unit publication.
+
+**Async jobs and approvals.** Member 1 owns engineering and ingestion submission, the shared PostgreSQL job registry exposed by `JobReader`, and engineering approval state through `ApprovalPort`. Member 2 submits and records transformation and Silver merge work. Member 4 submits and records Gold refresh work. Each worker writes its outcomes to the shared registry. Repeated equivalent submissions with the same idempotency key return the original job ID. `EngineeringService` returns the parent engineering outcome from the same durable job and workflow state. Member 3 owns analysis workflow and HTTP. The operations API reads approval details before submitting an authenticated decision to Member 1. Check the route ID and authenticated actor, enforce the exact reviewed operation and resume only authorized work.
 
 ### Service signatures
 
 **CatalogPublisher**
 
 ```python
-publish_verified_scope(self, manifest: PublicationManifest) -> PublicationManifest
+publish_verified_scope(self, manifest: PublicationManifest, coverage: tuple[CoverageRecord, ...],
+                               freshness: FreshnessRecord, *, expected_manifest_id: Identifier | None) -> PublicationManifest
 ```
 
 **CatalogReader**
@@ -328,10 +361,19 @@ publish_verified_scope(self, manifest: PublicationManifest) -> PublicationManife
 list_sources(self) -> tuple[SourceRegistration, ...]
 list_supported_scopes(self, country_id: str | None) -> tuple[RegistryEntry, ...]
 resolve_scope(self, competition_id: str, season_id: str) -> RegistryEntry | None
+list_season_teams(self, competition_id: Identifier, season_id: Identifier) -> tuple[SeasonTeamOption, ...]
 get_table_descriptor(self, table_name: str) -> TableDescriptor
 check_availability(self, request: AvailabilityRequest) -> AvailabilityResponse
 get_kpi_definitions(self) -> tuple[KPIDefinition, ...]
 get_publication_manifest(self, manifest_id: str) -> PublicationManifest
+get_quality_report(self, report_id: Identifier) -> QualityReport | None
+```
+
+**ApprovalPort**
+
+```python
+get_approval_request(self, approval_id: Identifier) -> ApprovalRequest | None
+submit_approval_decision(self, decision: ApprovalDecision) -> ApprovalDecision
 ```
 
 **JobReader**
@@ -344,11 +386,30 @@ get_job_result(self, job_id: str) -> JobResult | None
 **QualityPort**
 
 ```python
+list_pending_checkpoint_refs(self, competition_id: Identifier, season_id: Identifier) -> tuple[Identifier, ...]
+prepare_candidate(self, scope: DataScope, source_checkpoint_refs: tuple[Identifier, ...]) -> CandidateInput
 profile_data(self, candidate: CandidateInput) -> Profile
 detect_anomalies(self, request: RuleRequest) -> QualityReport
 validate_data(self, request: RuleRequest) -> QualityReport
 inspect_schema_diff(self, observed: SchemaObservation, mapping_version: str) -> SchemaDiff
 resolve_entity_candidates(self, scope: DataScope, entity_type: str, source_ref: str) -> EntityCandidates
+```
+
+**BronzeWriter**
+
+```python
+persist(self, raw_bytes: bytes, request: BronzeWriteRequest) -> BronzePersistenceReceipt
+```
+
+**CheckpointStore**
+
+```python
+get_checkpoint(self, key: CheckpointKey) -> IngestionCheckpoint | None
+get_checkpoint_evidence(self, checkpoint_ref: Identifier) -> IngestionCheckpoint | None
+list_for_season(self, competition_id: Identifier, season_id: Identifier,
+                        *, source_id: SourceID | None = None) -> tuple[IngestionCheckpoint, ...]
+save_checkpoint(self, advance: CheckpointAdvance) -> None
+record_source_checks(self, checks: tuple[SourceCheckpointCheck, ...]) -> None
 ```
 
 **SourcePort**
@@ -359,6 +420,8 @@ inspect_source_schema(self, selection: SourceSelection, sample_limit: Positive) 
 get_checkpoint(self, selection: SourceSelection) -> IngestionCheckpoint | None
 submit_ingestion(self, request: IngestionRequest) -> JobRef
 ```
+
+`SourcePort.get_checkpoint` remains a single-unit lookup. Resolve its selection to a `CheckpointKey` before calling the store.
 
 **TransformationPort**
 
@@ -520,8 +583,8 @@ The following edges permit ordinary progress. Every active state can also termin
       "syn-qc"
     ],
     "source_checkpoint_refs": [
-      "item-openligadb",
-      "item-openfootball_csv"
+      "5631ef5e-d38c-51e6-801f-3113c595a7cb",
+      "3d985311-4fc3-53eb-add8-6ffd40550a4f"
     ],
     "validated_at_utc": "2030-04-10T12:00:00Z",
     "as_of": "2030-04-10",
@@ -570,6 +633,8 @@ The following edges permit ordinary progress. Every active state can also termin
 
 QueryService validates a generated SQL request or approved template before execution. Bind the ticket to caller, scope, query text, allowed columns, exact versions and resource limits. The engine owner must authenticate tickets and inspect parsed Spark SQL and resolved plans. Allow a single read-only SELECT or approved CTE. Reject DDL, DML, unapproved tables/columns, direct file or network reads, unsafe functions, external commands and out-of-scope access. A caller-constructed Pydantic object cannot confer authorization.
 
+Resolve each `Snapshot.manifest_ids` entry through `CatalogReader.get_publication_manifest`, then call `Snapshot.resolve_publications` to bind each query scope to its exact verified publication and verify the union in `Snapshot.versions`. Different scopes can reference different versions of the same logical table. Bind each scope's versions when authorizing and executing its reads. Filter each relation to its permitted scope before combining results. A missing, expired or mismatched version blocks that read. The current Delta head cannot replace the pinned version.
+
 Results contain finite typed JSON cells keyed by unique column names. Validate result totals, returned page length and truncation. A dataset ID identifies an immutable verified query result. A saved dashboard reads the pinned dataset. Refresh creates a new result and ID. Use safe text rendering for labels and summaries. Components reference dataset columns and never carry independent invented metric values. Validate dashboard and returned dataset together with validate_dataset. A KPI uses a single matching scalar or a declared empty state. Use gaps for missing observations and preserve line ordering. The renderer maps allowlisted axes, variants and layout fields to its chart library.
 
 CreateAnalysisRequest is discriminated by mode. Agentic accepts bounded text and optional canonical filters. Baseline requires explicit scopes, a registered analysis_template_id and typed parameters. The service resolves all filters jointly and seeks clarification on incompatible selections. Accepted HTTP 202 means queued. Use polling or optional SSE progress. Result references belong to completed or verified partial responses. Cancellation is best-effort and preserves committed versions.
@@ -585,15 +650,19 @@ CreateAnalysisRequest is discriminated by mode. Agentic accepts bounded text and
 | `GET /api/dashboards/{id}/datasets/{dataset_id}` | Page | DashboardDatasetResponse | 200 |
 | `GET /api/catalog/countries` | — | list[Country] | 200 |
 | `GET /api/catalog/competitions` | CompetitionFilter | list[RegistryEntry] | 200 |
+| `GET /api/catalog/competitions/{competition_id}/seasons/{season_id}/teams` | — | list[SeasonTeamOption] | 200 |
 | `GET /api/catalog/coverage` | AvailabilityRequest | AvailabilityResponse | 200 |
 | `GET /api/catalog/kpis` | — | list[KPIDefinition] | 200 |
 | `GET /api/operations/runs` | Page | list[RunMetric] | 200 |
 | `GET /api/operations/runs/{id}` | — | RunDetail | 200 |
+| `GET /api/operations/approvals/{id}` | — | ApprovalRequest | 200 |
 | `POST /api/operations/approvals/{id}` | ApprovalDecision | ApprovalDecision | 200 |
 | `GET /api/operations/benchmarks` | Page | list[BenchmarkSummary] | 200 |
 | `GET /health` | — | Health | 200 |
 
 Path placeholders are opaque IDs. Encode nested coverage filters as a JSON query parameter. Collection endpoints return arrays. Page limits apply to dataset and run/benchmark lists. Errors use ErrorInfo with safe messages. Use 422 for invalid input, 403 for unauthorized operations, 404 for unknown IDs and 409 for invalid state transitions. Subsequent workflow failure is represented in the accepted request’s status. The operations endpoints require authorization.
+
+The competitions endpoint already returns season IDs and labels in `RegistryEntry`. The season teams endpoint returns canonical IDs and names from verified membership. The approval detail endpoint returns the review scope, operation, reason and evidence for authorized reviewers. Member 3 resolves quality and publication references through `CatalogReader`. Coverage and run detail already expose publication and quality information to the frontend.
 
 <details><summary>Synthetic dashboard with KPI, bar, line and table</summary>
 
@@ -795,7 +864,7 @@ Serialize the discriminated record as JSON. For a lossless CSV transport store b
 
 ## Wire model directory
 
-Fields below come from Pydantic validation schemas. A question mark after a field name means it may be omitted. A null union means explicit null is accepted. Every model inherits optional schema_version with the sole accepted value 1.0.0. Use `Model.model_json_schema()` for patterns, bounds and discriminator details, and `Model.model_validate_json(payload)` for strict decoding. API TypeScript definitions are generated from the same schemas. Validate inputs at runtime before relying on TypeScript types.
+Fields below come from Pydantic validation schemas. A question mark after a field name means it may be omitted. A null union means explicit null is accepted. The inherited `schema_version` defaults to `1.0.0`. `IngestionResult` uses `2.0.0` and replaces `checkpoint` with the required `checkpoints` array. Update ingestion producers and `JobResult.output` readers together. For a historical changed result, wrap its checkpoint in an array only when the save was verified. Convert a historical no-op to an empty array. The individual checkpoint models keep their existing versions and identities. Use `Model.model_json_schema()` for patterns, bounds and discriminator details, and `Model.model_validate_json(payload)` for strict decoding. Public API TypeScript definitions are generated from the same schemas. Validate inputs at runtime before relying on TypeScript types.
 
 ### backend.contracts.common
 
@@ -821,13 +890,22 @@ Fields below come from Pydantic validation schemas. A question mark after a fiel
 ### backend.contracts.bronze
 
 - **APIObservation** — `observation_id: string`, `payload_hash: string`, `first_observed_at_utc: date-time`, `object_uri: string`, `run_id: string`, `source_id: "openligadb"`, `source_match_id: string`, `league_shortcut: string`, `league_season: string`, `league_id: string`, `raw_payload_json: string`, `source_update_token_raw?: string or null`, `source_updated_at_utc?: date-time or null`
+- **BronzePersistenceReceipt** — `request: BronzeWriteRequest`, `manifest: IngestionManifestItem`, `persisted_at_utc: date-time`, `matchday_counts?: map[string, integer]`
+- **BronzeWriteRequest** — `retrieval: RetrievedObject`, `source: OpenLigaRetrieval or FileCheckpointKey`, `retrieval_started_at_utc: date-time`
 - **CSVObservation** — `observation_id: string`, `payload_hash: string`, `first_observed_at_utc: date-time`, `object_uri: string`, `run_id: string`, `source_id: "openfootball_csv"`, `repository: string`, `file_path: string`, `source_file_version: string`, `row_number: integer`, `scope: DataScope`, `raw_row_json: string`
 - **Checkpoint** — `scope: DataScope`, `checked_at_utc: date-time`, `persisted_at_utc: date-time`, `manifest_item_id: string`, `record_count: integer`, `object_sha256: string`, `status?: "persisted"`
+- **CheckpointAdvance** — `checkpoint: RoundCheckpoint or FileCheckpoint`, `receipt: BronzePersistenceReceipt`, `expected: RoundCheckpoint or FileCheckpoint or null`, `token_window?: RoundTokenWindow or null`
 - **FileCheckpoint** — `scope: DataScope`, `checked_at_utc: date-time`, `persisted_at_utc: date-time`, `manifest_item_id: string`, `record_count: integer`, `object_sha256: string`, `status?: "persisted"`, `source_id: "openfootball_csv"`, `repository: string`, `file_path: string`, `blob_sha: string`
-- **IngestionManifestItem** — `manifest_item_id: string`, `run_id: string`, `request_id: string`, `source_id: SourceID`, `scope: DataScope`, `mode: full / incremental / no_op`, `locator: string`, `object_uri: string`, `source_version?: string or null`, `object_sha256: string`, `retrieved_at_utc: date-time`, `byte_count: integer`, `record_count: integer`, `schema_fingerprint: string`, `status: persisted / failed`, `error?: ErrorInfo or null`
-- **IngestionResult** — `scope: DataScope`, `mode: full / incremental / no_op`, `manifest_item_ids: list[string]`, `fetched: integer`, `new: integer`, `changed: integer`, `skipped: integer`, `checkpoint: RoundCheckpoint or FileCheckpoint`, `warnings?: list[string]`
+- **FileCheckpointKey** — `source_id: "openfootball_csv"`, `repository: string`, `file_path: string`
+- **IngestionManifestItem** — `manifest_item_id: string`, `run_id: string`, `request_id: string`, `source_id: SourceID`, `scope: DataScope`, `mode: full / incremental / no_op`, `locator: string`, `source_version?: string or null`, `retrieved_at_utc: date-time`, `object_uri: string`, `object_sha256: string`, `byte_count: integer`, `record_count: integer`, `schema_fingerprint: string`, `status: persisted / failed`, `error?: ErrorInfo or null`
+- **IngestionResult** — `scope: DataScope`, `mode: full / incremental / no_op`, `manifest_item_ids: list[string]`, `fetched: integer`, `new: integer`, `changed: integer`, `skipped: integer`, `checkpoints: list[RoundCheckpoint or FileCheckpoint]`, `warnings?: list[string]`
 - **Observation** — `observation_id: string`, `payload_hash: string`, `first_observed_at_utc: date-time`, `object_uri: string`, `run_id: string`
+- **OpenLigaRetrieval** — `source_id: "openligadb"`, `league_shortcut: string`, `matchday?: integer or null`
+- **RetrievedObject** — `manifest_item_id: string`, `run_id: string`, `request_id: string`, `source_id: SourceID`, `scope: DataScope`, `mode: full / incremental / no_op`, `locator: string`, `source_version?: string or null`, `retrieved_at_utc: date-time`
 - **RoundCheckpoint** — `scope: DataScope`, `checked_at_utc: date-time`, `persisted_at_utc: date-time`, `manifest_item_id: string`, `record_count: integer`, `object_sha256: string`, `status?: "persisted"`, `source_id: "openligadb"`, `league_shortcut: string`, `matchday: integer`, `change_token_raw: string`, `source_updated_at_utc?: date-time or null`
+- **RoundCheckpointKey** — `source_id: "openligadb"`, `competition_id: string`, `season_id: string`, `matchday: integer`
+- **RoundTokenWindow** — `key: RoundCheckpointKey`, `token_before: string`, `checked_before_utc: date-time`, `token_after: string`, `checked_after_utc: date-time`
+- **SourceCheckpointCheck** — `key: RoundCheckpointKey or FileCheckpointKey`, `checked_at_utc: date-time`, `observed_version: string or null`
 
 ### backend.contracts.silver
 
@@ -846,10 +924,11 @@ Fields below come from Pydantic validation schemas. A question mark after a fiel
 - **Finding** — `finding_id: string`, `rule_id: string`, `severity: info / warning / error / critical`, `count: integer`, `record_refs: list[string]`, `observed: string`, `expected: string`, `recommendation?: string or null`, `resolution: open / proposed / quarantined / verified_corrected / accepted`, `retryable: boolean`
 - **FreshnessRecord** — `scope: DataScope`, `checked_at_utc: date-time`, `source_observed_at_utc: date-time or null`, `source_change_token: string or null`, `materialized_at_utc: date-time or null`, `published_at_utc: date-time or null`, `data_as_of: date or null`, `policy: FreshnessPolicy`, `state: fresh / stale / unknown`
 - **PublicationManifest** — `publication_manifest_id: string`, `scope: DataScope`, `required_tables: list[string]`, `versions: list[TableVersionRef]`, `categories: list[string]`, `metric_ids: list[string]`, `quality_report_ids: list[string]`, `source_checkpoint_refs: list[string]`, `validated_at_utc: date-time`, `as_of: date`, `status: QualityStatus`, `warnings?: list[string]`
-- **QualityReport** — `report_id: string`, `scope: DataScope`, `stage: string`, `findings: list[Finding]`, `detected: integer`, `corrected: integer`, `rejected: integer`, `status: QualityStatus`, `versions: list[TableVersionRef]`
+- **QualityReport** — `report_id: string`, `scope: DataScope`, `stage: string`, `findings: list[Finding]`, `detected: integer`, `corrected: integer`, `rejected: integer`, `status: QualityStatus`, `versions: list[TableVersionRef]`, `candidate_ref?: string or null`
 - **RegistryEntry** — `scope: DataScope`, `country_id: string or null`, `competition_name: string`, `season_label: string`, `format_key: string`, `participant_count: integer or null`, `rules_evidence: string or null`, `source_references: list[string]`
 - **SchemaColumn** — `name: string`, `spark_type: string`, `nullable: boolean`, `description: string`
 - **ScopeReadiness** — `results: list[AvailabilityResponse]`
+- **SeasonTeamOption** — `team_id: string`, `name: string`
 - **SourceCapability** — `scope: DataScope`, `fields: list[FieldRequirement]`, `evidence: string`, `basis: discovered / verified`
 - **SourceRegistration** — `source_id: SourceID`, `format: SourceFormat`, `connector_id: string`, `connector_version: string`, `configured_origin: string`, `capabilities: list[SourceCapability]`, `license: string`, `attribution: string`, `provider_lineage: string`, `checkpoint_strategy: string`, `limitations: list[string]`
 - **TableDescriptor** — `table_name: string`, `layer: bronze / silver / gold / quarantine / catalog`, `columns: list[SchemaColumn]`, `key: list[string]`, `relationships: list[string]`, `grain: string`, `queryable: boolean`, `fingerprint: string`, `partitions?: list[string]`, `version?: TableVersionRef or null`
@@ -859,7 +938,7 @@ Fields below come from Pydantic validation schemas. A question mark after a fiel
 - **AliasOperation** — `operation_id: "map_team_alias"`, `reviewed_mapping_id: string`
 - **ApprovalDecision** — `approval_id: string`, `decision: approved / rejected`, `actor_id: string`, `decided_at_utc: date-time`
 - **ApprovalRequest** — `approval_id: string`, `request_id: string`, `scope: DataScope`, `operation: HeaderOperation or ScoreOperation or DateOperation or AliasOperation or DeduplicateOperation or ReconcileOperation or QuarantineOperation or SchemaOperation`, `reason: string`, `evidence: list[string]`, `requested_at_utc: date-time`
-- **CandidateInput** — `scope: DataScope`, `staging_ref: string`, `fields?: list[string]`
+- **CandidateInput** — `scope: DataScope`, `staging_ref: string`, `fields?: list[string]`, `source_checkpoint_refs?: list[string]`
 - **DateOperation** — `operation_id: "normalize_date"`, `source_field: Date / matchDateTime / matchDateTimeUTC`
 - **DeduplicateOperation** — `operation_id: "deduplicate_fixture"`, `fixture_registry_version: string`
 - **EntityCandidates** — `state: verified / ambiguous / unresolved`, `candidate_ids: list[string]`, `evidence_refs: list[string]`
@@ -873,7 +952,7 @@ Fields below come from Pydantic validation schemas. A question mark after a fiel
 - **Profile** — `profile_id: string`, `candidate: CandidateInput`, `rows: integer`, `duplicates: integer`, `null_counts: map[string, integer]`, `schema_observation: SchemaObservation`, `ranges: map[string, [string, string]]`
 - **QuarantineOperation** — `operation_id: "quarantine_invalid"`, `finding_id: string`
 - **ReconcileOperation** — `operation_id: "reconcile_sources"`, `reconciliation_policy_id: string`
-- **RefreshRequest** — `scope: DataScope`, `metric_ids: list[string]`, `silver_versions: list[TableVersionRef]`, `as_of: date`, `context: RunContext`
+- **RefreshRequest** — `scope: DataScope`, `metric_ids: list[string]`, `silver_versions: list[TableVersionRef]`, `silver_quality_report_id: string`, `as_of: date`, `context: RunContext`
 - **RuleRequest** — `candidate: CandidateInput`, `rule_ids: list[string]`, `profile_id: string`
 - **SchemaDiff** — `added: list[string]`, `removed: list[string]`, `changed_types: list[string]`, `compatibility: compatible / approval_required / blocked`
 - **SchemaObservation** — `fingerprint: string`, `mapping_version: string or null`, `field_types: map[string, string]`, `warnings: list[string]`
@@ -965,10 +1044,20 @@ Contract tests run without Docker. Follow the [fixture guide](../tests/fixtures/
 
 | Owner | Input and immediate boundary |
 |---|---|
-| 1, ingestion and Engineering Agent | Use synthetic raw files, Bronze identity/checkpoint examples and JobRef mocks. Mock profiling, transformation, refresh and publication ports. |
-| 2, storage and quality | Consume Bronze, enforce physical constraints and memberships, retain evidence, validate Silver and publish catalog manifests after versioned commits. |
-| 3, analytics and API | Use catalog responses, EngineeringResponse mocks and verified query/dashboard examples. Implement ticket authorization, version-pinned queries, progress and HTTP contracts. |
-| 4, Gold and renderer | Build against Silver rows, compare Gold output with independent expected facts, then render verified DashboardSpec and dataset JSON using the shared TypeScript module. |
+| 1, ingestion and Engineering Agent | Retrieve bytes and source versions, record checks and advance checkpoints through Member 2. Own the job registry, engineering approvals and orchestration through candidate, Silver, Gold and publication. |
+| 2, storage and quality | Own Bronze persistence, checkpoint storage, candidate preparation, quality, Silver, catalog reads and atomic publication. Provide persisted evidence and versioned outputs to Members 1, 3 and 4. |
+| 3, analytics and API | Own the analysis workflow, approved query execution against the scope-specific publications, and the HTTP routes for results, catalog and approvals. |
+| 4, Gold and renderer | Own the Gold refresh from pinned verified Silver. Return Gold versions to Member 1 for Member 2 to publish. Render Member 3's verified dashboard and dataset responses. |
+
+| Scenario | Shared handoff and recovery |
+|---|---|
+| First full season | Member 1 acquires the season and passes bytes to Member 2, then saves the verified round evidence. Member 2 prepares and merges the candidate. Member 4 refreshes pinned Silver. Member 3 reads the successful publication. Failed round verification leaves that round pending acquisition. |
+| Incremental matchday | Member 1 saves changed units with receipts. Member 2 prepares the season candidate from changed and still-current evidence. Failed saves leave their old checkpoints in place. |
+| Unchanged source | Member 1 records the source checks and receives an empty ingestion result. Member 2 evaluates freshness against the prior publication and checks for pending processing. |
+| Failed downstream work | The shared job result records the failure. Member 1 resumes from pending checkpoint references or valid pinned job outputs. Member 3 can reference the last verified publication subject to readiness policy. |
+| Historical correction | Member 2 commits corrected Silver. Member 4 rebuilds affected Gold cutoffs. Member 2 activates both pinned layers together after validation. |
+| Multi-season comparison | Member 3 resolves each scope's publication and executes against its pinned versions. Member 4 renders the verified comparison result. Unavailable scopes follow the request's coverage policy. |
+| Human approval | Member 3 exposes Member 1's durable approval request and submits the authenticated decision. Member 2 applies the reviewed transformation only with matching approval. A rejection leaves the operation unapplied. |
 
 The synthetic Harbour fixtures have two eligible matches through April 10, three goals, one home win, one draw and four team facts. Beacon has four sporting points and a 50% clean-sheet rate. One later fixture lacks an outcome. The changed CSV version is a separate conflict scenario. See the [fixture inventory and temporary-table instructions](../tests/fixtures/README.md).
 
