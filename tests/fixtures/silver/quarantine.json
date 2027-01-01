@@ -1,0 +1,18 @@
+[
+  {
+    "competition_id": "syn-harbour",
+    "season_id": "syn-harbour:2030",
+    "finding_id": "syn-finding",
+    "run_id": "syn-ingest",
+    "record_ref": "909",
+    "rule_id": "event_sequence",
+    "severity": "warning",
+    "diagnostic": "Scoreless event",
+    "expected": "One cumulative goal increment",
+    "observed": "0-0",
+    "action": "quarantine_event",
+    "resolution_status": "quarantined",
+    "detected_at_utc": "2030-04-10T12:00:00Z",
+    "resolved_at_utc": null
+  }
+]

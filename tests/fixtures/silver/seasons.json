@@ -1,0 +1,21 @@
+[
+  {
+    "competition_id": "syn-harbour",
+    "season_id": "syn-harbour:2030",
+    "season_start_year": 2030,
+    "season_label": "2030",
+    "start_date": null,
+    "end_date": null,
+    "season_status": "ongoing",
+    "format_key": "double_round_robin",
+    "expected_team_count": 3,
+    "expected_match_count": 6,
+    "expected_matchday_count": null,
+    "expectation_evidence": "Synthetic edition rules",
+    "win_points": 3,
+    "draw_points": 1,
+    "loss_points": 0,
+    "ranking_rule_id": null,
+    "rules_evidence": "Synthetic 3/1/0"
+  }
+]

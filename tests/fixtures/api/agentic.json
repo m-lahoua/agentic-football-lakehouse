@@ -1,0 +1,5 @@
+{
+  "mode": "agentic",
+  "prompt": "Show goals through April 10.",
+  "idempotency_key": "syn-analysis"
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "competition_id": "syn-harbour",
+    "season_id": "syn-harbour:2030",
+    "bucket_start": "2030-04-01",
+    "matches_played": 1,
+    "total_goals": 3,
+    "league_scoring_average": 3.0
+  },
+  {
+    "competition_id": "syn-harbour",
+    "season_id": "syn-harbour:2030",
+    "bucket_start": "2030-04-08",
+    "matches_played": 1,
+    "total_goals": 0,
+    "league_scoring_average": 0.0
+  }
+]

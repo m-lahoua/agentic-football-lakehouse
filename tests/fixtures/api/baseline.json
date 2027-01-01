@@ -1,0 +1,13 @@
+{
+  "mode": "baseline",
+  "scopes": [
+    {
+      "competition_id": "syn-harbour",
+      "season_id": "syn-harbour:2030",
+      "date_to": "2030-04-10"
+    }
+  ],
+  "analysis_template_id": "league_summary",
+  "parameters": {},
+  "idempotency_key": "syn-baseline"
+}

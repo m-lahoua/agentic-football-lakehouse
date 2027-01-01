@@ -1,0 +1,32 @@
+[
+  {
+    "team_id": "4ec5ca89-284e-53ba-ac38-9981de4cfeac",
+    "as_of_date": "2030-04-10",
+    "competition_id": "syn-harbour",
+    "season_id": "syn-harbour:2030",
+    "window_n": 5,
+    "actual_n": 2,
+    "outcome_sequence": [
+      "win",
+      "draw"
+    ],
+    "form_points": 4,
+    "form_goals_for": 2,
+    "form_goals_against": 1
+  },
+  {
+    "team_id": "c0de4ea3-73ee-52ba-a94e-ba22d51d27e7",
+    "as_of_date": "2030-04-10",
+    "competition_id": "syn-harbour",
+    "season_id": "syn-harbour:2030",
+    "window_n": 5,
+    "actual_n": 2,
+    "outcome_sequence": [
+      "loss",
+      "draw"
+    ],
+    "form_points": 1,
+    "form_goals_for": 1,
+    "form_goals_against": 2
+  }
+]

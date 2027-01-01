@@ -1,0 +1,38 @@
+[
+  {
+    "run_id": "syn-run",
+    "mode": "baseline",
+    "provider": null,
+    "model": null,
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "context_scope": null,
+    "model_latency_ms": null,
+    "tool_calls": 1,
+    "retries": 0,
+    "token_budget": null,
+    "cost": null,
+    "currency": null,
+    "pricing_basis": null
+  },
+  {
+    "run_id": "syn-run",
+    "mode": "agentic",
+    "provider": "synthetic",
+    "model": "synthetic",
+    "calls": 1,
+    "input_tokens": 20,
+    "output_tokens": 5,
+    "total_tokens": 25,
+    "context_scope": "relevant",
+    "model_latency_ms": 1,
+    "tool_calls": 1,
+    "retries": 0,
+    "token_budget": 100,
+    "cost": null,
+    "currency": null,
+    "pricing_basis": null
+  }
+]

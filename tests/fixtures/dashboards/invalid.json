@@ -1,0 +1,89 @@
+{
+  "dashboard_id": "syn-board",
+  "request_id": "syn-analysis",
+  "title": "Harbour League results",
+  "provenance": [
+    {
+      "scope": {
+        "competition_id": "syn-harbour",
+        "season_id": "syn-harbour:2030",
+        "date_to": "2030-04-10"
+      },
+      "source_ids": [
+        "openligadb",
+        "openfootball_csv"
+      ],
+      "snapshot": {
+        "manifest_ids": [
+          "syn-pub"
+        ],
+        "versions": [
+          {
+            "table_name": "silver.matches",
+            "delta_version": 1
+          },
+          {
+            "table_name": "gold.league_statistics",
+            "delta_version": 1
+          }
+        ]
+      },
+      "as_of": "2030-04-10",
+      "verified_at_utc": "2030-04-10T12:00:00Z",
+      "coverage": "ready",
+      "quality": "warning",
+      "gaps": []
+    }
+  ],
+  "datasets": [
+    {
+      "dataset_id": "syn-data",
+      "query_id": "syn-query",
+      "columns": [
+        {
+          "name": "as_of_date",
+          "datatype": "date",
+          "nullable": false
+        },
+        {
+          "name": "total_goals",
+          "datatype": "integer",
+          "nullable": false,
+          "metric_id": "total_goals",
+          "unit": "goals"
+        }
+      ],
+      "grain": "league cutoff",
+      "snapshot": {
+        "manifest_ids": [
+          "syn-pub"
+        ],
+        "versions": [
+          {
+            "table_name": "silver.matches",
+            "delta_version": 1
+          },
+          {
+            "table_name": "gold.league_statistics",
+            "delta_version": 1
+          }
+        ]
+      },
+      "row_count": 1,
+      "coverage": "ready"
+    }
+  ],
+  "components": [
+    {
+      "type": "bar",
+      "component_id": "syn-bar",
+      "dataset_id": "syn-data",
+      "title": "Goals through cutoff",
+      "column_span": 6,
+      "order": 1,
+      "empty_state": "available",
+      "x_field": "as_of_date",
+      "y_field": "imaginary"
+    }
+  ]
+}

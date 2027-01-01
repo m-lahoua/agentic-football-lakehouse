@@ -1,0 +1,38 @@
+[
+  {
+    "observation_id": "19ba94c0-9494-5a83-b2e0-8dfc3335e5c7",
+    "manifest_item_id": "item-openligadb",
+    "run_id": "syn-ingest",
+    "observed_at_utc": "2030-04-10T12:00:00Z"
+  },
+  {
+    "observation_id": "e8732363-e37e-5d7b-8517-9881ef878cf7",
+    "manifest_item_id": "item-openfootball_csv",
+    "run_id": "syn-ingest",
+    "observed_at_utc": "2030-04-10T12:00:00Z"
+  },
+  {
+    "observation_id": "8b061e4c-ffbb-5c33-9cd6-f16f35d42b8f",
+    "manifest_item_id": "item-openligadb",
+    "run_id": "syn-ingest",
+    "observed_at_utc": "2030-04-10T12:00:00Z"
+  },
+  {
+    "observation_id": "50014df0-ef53-5495-bba2-67e79ec3e997",
+    "manifest_item_id": "item-openfootball_csv",
+    "run_id": "syn-ingest",
+    "observed_at_utc": "2030-04-10T12:00:00Z"
+  },
+  {
+    "observation_id": "e627f4e8-5596-538f-8c1e-fd71989031a6",
+    "manifest_item_id": "item-openligadb",
+    "run_id": "syn-ingest",
+    "observed_at_utc": "2030-04-10T12:00:00Z"
+  },
+  {
+    "observation_id": "172d20e7-54ab-5956-bfbe-35918fccb136",
+    "manifest_item_id": "item-openfootball_csv",
+    "run_id": "syn-ingest",
+    "observed_at_utc": "2030-04-10T12:00:00Z"
+  }
+]

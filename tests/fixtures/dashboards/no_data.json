@@ -1,0 +1,96 @@
+{
+  "dashboard_id": "syn-empty",
+  "request_id": "syn-analysis",
+  "title": "Harbour League results",
+  "provenance": [
+    {
+      "scope": {
+        "competition_id": "syn-harbour",
+        "season_id": "syn-harbour:2030",
+        "date_to": "2030-04-10",
+        "team_ids": [
+          "a084e62f-e2fd-51c3-bb4a-8e75d1fa42f1"
+        ]
+      },
+      "source_ids": [
+        "openligadb",
+        "openfootball_csv"
+      ],
+      "snapshot": {
+        "manifest_ids": [
+          "syn-pub"
+        ],
+        "versions": [
+          {
+            "table_name": "silver.matches",
+            "delta_version": 1
+          },
+          {
+            "table_name": "gold.league_statistics",
+            "delta_version": 1
+          }
+        ]
+      },
+      "as_of": "2030-04-10",
+      "verified_at_utc": "2030-04-10T12:00:00Z",
+      "coverage": "partial",
+      "quality": "warning",
+      "gaps": [
+        "Ferry Club has no eligible results through the requested cutoff"
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "dataset_id": "syn-empty-data",
+      "query_id": "syn-empty-query",
+      "columns": [
+        {
+          "name": "as_of_date",
+          "datatype": "date",
+          "nullable": false
+        },
+        {
+          "name": "total_goals",
+          "datatype": "integer",
+          "nullable": false,
+          "metric_id": "total_goals",
+          "unit": "goals"
+        }
+      ],
+      "grain": "league cutoff",
+      "snapshot": {
+        "manifest_ids": [
+          "syn-pub"
+        ],
+        "versions": [
+          {
+            "table_name": "silver.matches",
+            "delta_version": 1
+          },
+          {
+            "table_name": "gold.league_statistics",
+            "delta_version": 1
+          }
+        ]
+      },
+      "row_count": 0,
+      "coverage": "partial"
+    }
+  ],
+  "components": [
+    {
+      "type": "kpi",
+      "component_id": "syn-kpi",
+      "dataset_id": "syn-empty-data",
+      "title": "Goals through cutoff",
+      "column_span": 6,
+      "order": 0,
+      "empty_state": "no_data",
+      "value_field": "total_goals",
+      "metric_id": "total_goals",
+      "unit": "goals",
+      "decimals": 0
+    }
+  ]
+}

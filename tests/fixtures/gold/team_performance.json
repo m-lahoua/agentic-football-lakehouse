@@ -1,0 +1,40 @@
+[
+  {
+    "competition_id": "syn-harbour",
+    "season_id": "syn-harbour:2030",
+    "team_id": "4ec5ca89-284e-53ba-ac38-9981de4cfeac",
+    "as_of_date": "2030-04-10",
+    "matches_played": 2,
+    "wins": 1,
+    "draws": 1,
+    "losses": 0,
+    "goals_for": 2,
+    "goals_against": 1,
+    "goal_difference": 1,
+    "clean_sheets": 1,
+    "points": 4,
+    "win_rate": 50.0,
+    "goals_per_match": 1.0,
+    "points_per_match": 2.0,
+    "clean_sheet_rate": 50.0
+  },
+  {
+    "competition_id": "syn-harbour",
+    "season_id": "syn-harbour:2030",
+    "team_id": "c0de4ea3-73ee-52ba-a94e-ba22d51d27e7",
+    "as_of_date": "2030-04-10",
+    "matches_played": 2,
+    "wins": 0,
+    "draws": 1,
+    "losses": 1,
+    "goals_for": 1,
+    "goals_against": 2,
+    "goal_difference": -1,
+    "clean_sheets": 1,
+    "points": 1,
+    "win_rate": 0.0,
+    "goals_per_match": 0.5,
+    "points_per_match": 0.5,
+    "clean_sheet_rate": 50.0
+  }
+]

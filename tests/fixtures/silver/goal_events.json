@@ -1,0 +1,21 @@
+[
+  {
+    "match_id": "f9e79a65-e3b0-560a-99d2-7569510444f5",
+    "source_id": "openligadb",
+    "source_goal_id": "909",
+    "scoring_team_id": null,
+    "minute": null,
+    "cumulative_home_goals": 0,
+    "cumulative_away_goals": 0,
+    "scorer_id": null,
+    "scorer_name": null,
+    "is_penalty": null,
+    "is_own_goal": null,
+    "is_overtime": null,
+    "event_quality_status": "blocked",
+    "finding_ids": [
+      "syn-finding"
+    ],
+    "observation_id": "8b061e4c-ffbb-5c33-9cd6-f16f35d42b8f"
+  }
+]

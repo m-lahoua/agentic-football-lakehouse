@@ -1,0 +1,23 @@
+[
+  {
+    "team_id": "4ec5ca89-284e-53ba-ac38-9981de4cfeac",
+    "canonical_name": "Beacon Athletic",
+    "country_id": "SYN",
+    "entity_type": "club",
+    "wikidata_id": null
+  },
+  {
+    "team_id": "c0de4ea3-73ee-52ba-a94e-ba22d51d27e7",
+    "canonical_name": "Quay Town",
+    "country_id": "SYN",
+    "entity_type": "club",
+    "wikidata_id": null
+  },
+  {
+    "team_id": "a084e62f-e2fd-51c3-bb4a-8e75d1fa42f1",
+    "canonical_name": "Ferry Club",
+    "country_id": "SYN",
+    "entity_type": "club",
+    "wikidata_id": null
+  }
+]

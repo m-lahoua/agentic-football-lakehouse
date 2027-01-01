@@ -1,0 +1,15 @@
+{
+  "scope": {
+    "competition_id": "syn-harbour",
+    "season_id": "syn-harbour:2030"
+  },
+  "checked_at_utc": "2030-04-10T12:00:00Z",
+  "persisted_at_utc": "2030-04-10T12:00:00Z",
+  "manifest_item_id": "syn-item-changed",
+  "record_count": 3,
+  "object_sha256": "713dfbd904056e599e8f2ff17ffc82c013e178a4a83423e1619cae02c8fb9a3c",
+  "source_id": "openfootball_csv",
+  "repository": "synthetic/repo",
+  "file_path": "season.csv",
+  "blob_sha": "blob-2"
+}

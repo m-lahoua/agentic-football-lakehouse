@@ -1,0 +1,16 @@
+[
+  {
+    "competition_id": "syn-harbour",
+    "season_id": "syn-harbour:2030",
+    "as_of_date": "2030-04-10",
+    "matches_played": 2,
+    "total_goals": 3,
+    "home_wins": 1,
+    "away_wins": 0,
+    "draws": 1,
+    "home_win_rate": 50.0,
+    "away_win_rate": 0.0,
+    "draw_rate": 50.0,
+    "league_scoring_average": 1.5
+  }
+]

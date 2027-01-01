@@ -1,0 +1,20 @@
+[
+  {
+    "season_id": "syn-harbour:2030",
+    "team_id": "4ec5ca89-284e-53ba-ac38-9981de4cfeac",
+    "evidence": "Synthetic register",
+    "verified_at_utc": "2030-04-10T12:00:00Z"
+  },
+  {
+    "season_id": "syn-harbour:2030",
+    "team_id": "c0de4ea3-73ee-52ba-a94e-ba22d51d27e7",
+    "evidence": "Synthetic register",
+    "verified_at_utc": "2030-04-10T12:00:00Z"
+  },
+  {
+    "season_id": "syn-harbour:2030",
+    "team_id": "a084e62f-e2fd-51c3-bb4a-8e75d1fa42f1",
+    "evidence": "Synthetic register",
+    "verified_at_utc": "2030-04-10T12:00:00Z"
+  }
+]
